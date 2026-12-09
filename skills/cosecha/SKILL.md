@@ -25,7 +25,20 @@ Relee la sesión completa en silencio marcando 5 señales:
 4. Explicaciones de Nicolas sobre su razonamiento o contexto de negocio
 5. Workflows paso a paso que se descubrieron o definieron
 
-## Paso B — Generar candidatos (máximo 15)
+## Filtro obligatorio (Nicolas, 2026-12-08)
+
+Solo se propone lo que cumple las dos condiciones:
+
+1. **Confianza alta**: comprobado en la sesión, con evidencia (salida de un comando, el repo, o lo dijo Nicolas). Lo de
+   confianza media o baja NO se presenta: se descarta en silencio.
+2. **Importante o evita errores futuros**: una regla que habría evitado un fallo real de la sesión, una decisión de
+   Nicolas, un estado de proyecto que cambió, o un dato que la próxima sesión necesita y no está en el repo.
+
+Fuera, aunque sea cierto: curiosidades, detalles de una sola vez, lo que el repo, git o el código ya dicen, y
+repeticiones de reglas que ya existen (en ese caso, a lo sumo, `editar` la existente con el caso nuevo).
+Pocos y buenos: mejor 3 candidatos que sirvan que 15 que nadie vuelva a leer.
+
+## Paso B — Generar candidatos (máximo 15, ya filtrados)
 
 Por cada señal, un candidato con:
 
@@ -34,7 +47,7 @@ Por cada señal, un candidato con:
 - **Destino**: la clave de la propuesta = nombre del archivo en `hechos/legado/` sin `.md` (`<proyecto>` existente →
   `editar`; uno nuevo con frontmatter name/description/type y `metadata.project` de `hechos/_proyectos.txt` → `crear`).
   No hay línea de `MEMORY.md` que proponer: se genera sola.
-- **Confianza**: alta | media | baja
+- **Confianza**: siempre alta (lo demás ya quedó fuera por el filtro)
 - **Contenido propuesto** (1-4 líneas)
 
 Las **lecciones** van SIEMPRE en formato Reflexion:
