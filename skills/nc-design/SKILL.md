@@ -97,8 +97,8 @@ oficio y detalle de nivel showcase (referencia de vara: horizonx.so).
    estados de formulario, responsive.
 5. **Verificar** — principio 8 completo antes de mostrar, incluyendo el test
    de "pared pintada" del principio 4 sección por sección.
-6. **Registrar** — actualizar Mempalace (wing del proyecto o `landing-pages`
-   si es del banco) con concepto, técnicas y lecciones, según nicolas-mode.
+6. **Registrar** — proponer en nc-memoria (proyecto, o el banco de landings si es del banco)
+   concepto, técnicas y lecciones, según nicolas-mode.
 
 ## Referencias (leer según necesidad)
 
@@ -148,7 +148,7 @@ tipografía y motion actuales — extraer PATRONES, nunca copiar una plantilla:
   visto en una referencia antes de pedirlo (añadida 2026-09-28).
 
 Si Nicolas comparte un link nuevo de inspiración, añadirlo a esta lista
-(quitando parámetros de tracking) y registrarlo en Mempalace.
+(quitando parámetros de tracking) y proponerlo en nc-memoria.
 
 ## Cuando Nicolas entrega una foto
 

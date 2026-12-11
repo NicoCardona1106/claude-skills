@@ -64,8 +64,7 @@ de Nicolas se actualizó sola). Repo privado: `Desktop\nc-workspace\propios\N Co
 
 ## Registrar
 
-Memoria local del proyecto (`panel-agentico.md`) y Mempalace wing `panel-agentico`
-(drawer "WORKFLOW — publicar una versión"). Mejora anotada sin construir:
+Memoria del proyecto en nc-memoria (`panel-agentico`, flujo «publicar una versión»). Mejora anotada sin construir:
 GitHub Action que compile en `windows-latest` al subir un tag `v*` y publique en
 el repo de releases con un token en secrets → publicar = `git tag v0.3.0 && git push --tags`.
 

@@ -141,8 +141,7 @@ Umbrales editables al inicio del hook (`PUENTE`, `AVISO`). El hook nunca bloquea
 
 Cerrar ANTES de agotar el plan, en este orden:
 
-1. Actualizar la memoria del proyecto (Mempalace o el archivo de memoria que
-   use el proyecto) con lo decidido/corregido en la sesión.
+1. Proponer en nc-memoria lo decidido o corregido en la sesión.
 2. Ofrecer `/cosecha` si hubo correcciones, decisiones o errores resueltos
    (regla de cierre de sesión de nicolas-mode).
 3. Dejar el commit preparado (resumen + archivos) y pedir autorización —
