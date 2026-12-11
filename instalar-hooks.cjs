@@ -14,6 +14,8 @@ const soloCheck = process.argv.includes('--check')
 const HOOKS = [
   { evento: 'SessionStart', matcher: 'startup', archivo: 'bienvenida.cjs', timeout: 5, statusMessage: 'Saludo y pendientes' },
   { evento: 'PreToolUse', matcher: 'Agent', archivo: 'reparto-codex.cjs', timeout: 5, statusMessage: 'Reparto: ¿va a Codex?' },
+  { evento: 'SessionStart', archivo: 'memoria-desfase.cjs', timeout: 5, statusMessage: 'Revisando memoria vs. git' },
+  { evento: 'PostToolUse', matcher: 'Bash|PowerShell', archivo: 'recordar-memoria.cjs', timeout: 5 },
 ]
 
 const ajustes = fs.existsSync(SETTINGS) ? JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) : {}
