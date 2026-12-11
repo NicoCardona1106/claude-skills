@@ -41,10 +41,11 @@ contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
    ```bash
    WS="C:/Users/NICO-C/Desktop/nc-workspace"
    BASE=$(git -C <repo> rev-parse HEAD)
-   git -C <repo> worktree add "$WS/temporales/<repo>-<bloque>-a" -b comparar/<bloque>-a
-   git -C <repo> worktree add "$WS/temporales/<repo>-<bloque>-b" -b comparar/<bloque>-b
+   node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-a comparar/<bloque>-a --base=$BASE
+   node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-b comparar/<bloque>-b --base=$BASE
    ```
-   Dentro de cada uno, `npm ci` (si hay `package.json`). **Nunca una junction
+   La herramienta corre `npm ci` en la raíz si hay `package-lock.json` (`--npm=a,b` para subcarpetas,
+   `--seco` para ver antes) y comprueba la rama. A mano: `git -C <repo> worktree add` + `npm ci`. **Nunca una junction
    a `node_modules`**: `git worktree remove --force` la sigue y borra el
    `node_modules` del repo real. Si hace falta `.env.local`, se COPIA (no se
    enlaza) y nunca se commitea.
