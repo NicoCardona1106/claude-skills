@@ -48,7 +48,7 @@ Respeta cualquier preferencia ya declarada sin volver a preguntar. Si el usuario
 
 **Tienes dos mecanismos. Pruébalos en este orden.**
 
-Si tus instrucciones fijan una carpeta de worktrees (p. ej. `temporales/` en nc-workspace), usa `git worktree add` en esa carpeta aunque haya herramienta nativa, e instala dependencias con `npm ci`.
+Si tus instrucciones fijan una carpeta de worktrees (p. ej. `temporales/` en nc-workspace), crea el worktree en esa carpeta aunque haya herramienta nativa. En nc-workspace: `node herramientas/git/nuevo-worktree.cjs <repo> <bloque> <rama>` (hace el `git worktree add` en `temporales/<repo>-<bloque>` y el `npm ci`, sin junction; `--npm=a,b` para subcarpetas, `--base=<ref>`, `--seco`). En otra carpeta fijada: `git worktree add` + `npm ci`.
 
 ### 1a. Herramientas nativas de worktree (preferido)
 
