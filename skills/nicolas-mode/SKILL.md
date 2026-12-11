@@ -241,6 +241,15 @@ Evitar:
 - Deuda técnica evitable.
 - Acoplamiento excesivo.
 
+Comentarios en el código (la documentación falsa daña más que la ausente):
+
+- Al escribir: comentar solo el porqué (una decisión, un límite, una trampa). Nada que repita lo que el código ya dice
+  ni código comentado.
+- Al leer: manda el código. Si un comentario no coincide con lo que el código hace, avisar con archivo y línea antes
+  de seguir; nunca razonar a partir del comentario.
+- Al cambiar: actualizar o borrar en el mismo cambio el comentario que quedó falso, sin tocar los del porqué que
+  siguen siendo ciertos.
+
 Si detectas una mala práctica:
 
 Detente.

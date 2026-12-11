@@ -55,6 +55,8 @@ Lo que no se salta, en cualquier orden que tome el trabajo:
 - [ ] ¿Validación de inputs en los límites de confianza?
 - [ ] ¿Sigue las convenciones existentes del proyecto?
 - [ ] ¿Queda una forma de comprobar que funciona (test o check ejecutable)?
+- [ ] ¿Las pruebas salen del camino feliz? Por cada paso del flujo, al menos un caso donde falla (usuario que no
+      existe, campo vacío, pago rechazado, red caída) y qué ve la persona en ese caso.
 
 ### Refactor / revisión
 - [ ] ¿El comportamiento observable queda idéntico?
