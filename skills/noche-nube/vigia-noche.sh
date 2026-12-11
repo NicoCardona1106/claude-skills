@@ -13,12 +13,17 @@ while :; do
   for w in $(tmux list-windows -t dia -F '#W' | grep '^n-' | grep -v '^n-vigia$'); do
     f=${w#n-}; F=${f^^}
     # 2-dic (Nicolas: que no se queden quietas para siempre): con la marca y la pantalla sin trabajo, se cierra la ventana
-    if [ -e "$T/ENCARGO-TERMINADO-$F-$FECHA" ]; then
+    if [ -e "$T/ENCARGO-TERMINADO-$F-$FECHA" ] || [ -e "$T/ENCARGO-TERMINADO-$w-$FECHA" ]; then
       tmux capture-pane -p -t "dia:$w" | grep -q "esc to interrupt" || { tmux kill-window -t "dia:$w"; echo "$(date '+%F %T') cerré $w (encargo terminado)" >> "$LOG"; }
       continue
     fi
     vivas=$((vivas+1))
     pant=$(tmux capture-pane -p -t "dia:$w" | grep -v '^\s*$' | tail -25)
+    # 9-dic: en un aviso de permiso, el Enter del empujón elegiría «Yes» y aprobaría lo que una regla ask manda preguntar.
+    if grep -qE 'Do you want to (proceed|make this edit|create)' <<< "$pant"; then
+      echo "$(date '+%F %T') $w está en un aviso de permiso: no la empujo (lo resuelve el director)" >> "$LOG"
+      continue
+    fi
     h=$(printf '%s' "$pant" | md5sum | cut -d' ' -f1)
     if grep -q 'esc to interrupt' <<< "$pant" || [ "${antes[$w]:-}" != "$h" ]; then
       quietas[$w]=0
