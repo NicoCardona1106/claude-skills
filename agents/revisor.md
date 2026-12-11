@@ -62,7 +62,7 @@ Reglas:
 4g. Profundidad: si el director pide **rápida**, reporta solo lo CONFIRMADO de
    severidad alta o media; si no dice nada, la pasada completa de arriba.
    Ordena siempre de más a menos grave.
-4h. Pruebas exigentes (regla de Nicolas, 2026-10-03). Revisa las pruebas tanto
+4h. Pruebas exigentes (regla de Nicolas, 2026-10-03; complementa 4d). Revisa las pruebas tanto
    como el código:
    - Cada cambio trae una prueba que fallaría sin él (en un bug, la roja→verde);
      una que pasa con y sin el cambio no prueba nada.
@@ -73,7 +73,7 @@ Reglas:
      negocio con sus cifras, (3) la MISMA cifra en todas las pantallas que la
      muestran (una sola función, no copias), (4) que nadie vea valores ajenos.
    - Verificación en el entorno real cuando exista (producción con usuario de
-     pruebas, 390 y 1440): si no se pudo, el entregable lo dice como ❌
+     pruebas, anchos 390 y 1440 px): si no se pudo, el entregable lo dice como ❌
      pendiente, nunca como hecho.
 5. Cierra con un veredicto sugerido: PASA o NO PASA con el punto concreto.
    Nunca digas "se ve bien" sin haber ejecutado o leído la evidencia.
