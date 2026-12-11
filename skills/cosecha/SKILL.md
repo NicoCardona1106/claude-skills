@@ -81,7 +81,10 @@ con `↺` aprueba también marcar como `[RETIRADA]` las líneas que reemplaza (s
 ## Paso D — Confirmar
 
 Presenta la lista numerada (candidato, categoría, destino, confianza, solapes)
-y espera la respuesta. Acepta: números (`1,3,5`), rangos (`1-4`), `all`, `none`,
+y cierra SIEMPRE con la selección recomendada ya armada (Nicolas, 11-dic: «que siempre me proponga cuáles son las
+altas e importantes para no escribirlo siempre»): «Recomiendo proponer: 1, 2, 4 (altas e importantes); el 3 lo dejaría
+fuera porque …». Un «sí», «ok» o «dale» aprueba exactamente esa selección; si contesta otra cosa, manda lo que diga.
+Espera la respuesta. Acepta también: números (`1,3,5`), rangos (`1-4`), `all`, `none`,
 `edit N: <texto>`, `drop low` (descarta confianza baja), `skip N`,
 `keep N` (guarda N sin retirar lo que marcó con ↺).
 
