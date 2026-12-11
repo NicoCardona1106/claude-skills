@@ -70,7 +70,7 @@ Escribir `veredicto.md` en la misma carpeta:
 
 ## Paso 5: recordar y convertir en tareas
 
-- Guardar el veredicto en Mempalace (drawer en la wing del proyecto, o `decisiones` si es
+- Proponer el veredicto en nc-memoria (en el proyecto, o como decisión general si es
   transversal) para que no se vuelva a juzgar lo mismo.
 - Proponer las tareas resultantes (solo ADOPTAR y PROBAR) para `SEMANA.md`. NO escribirlas sin
   permiso de Nicolas.

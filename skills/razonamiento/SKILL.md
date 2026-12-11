@@ -36,7 +36,7 @@ Lo que no se salta, en cualquier orden que tome el trabajo:
 5. **Implementar** — el diff más corto que resuelve el problema en el lugar correcto. Consistente con las convenciones del proyecto.
 6. **Verificar** — ejecutar, compilar, probar el flujo real. Nunca declarar algo funcionando sin haberlo validado.
 7. **Refutar** (regla 2) — último filtro antes de entregar.
-8. **Documentar y memorizar** — actualizar Mempalace/memoria si cambió algo relevante (según nicolas-mode).
+8. **Documentar y memorizar** — proponer en nc-memoria lo que cambió si es relevante (según nicolas-mode).
 
 ---
 

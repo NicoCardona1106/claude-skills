@@ -105,7 +105,7 @@ Si algo no está claro:
 
 Prefiere una pregunta adicional antes que una implementación incorrecta.
 
-### Cómo reportar el trabajo (pedido de Nicolas, 2026-10-16)
+### Cómo reportar el trabajo (pedido de Nicolas)
 
 Nicolas suele seguir la sesión desde el celular (Remote Control) y los mensajes intermedios se pierden entre
 las llamadas a herramientas: ya le tocó volver a pedir respuestas que quedaron en medio.
@@ -117,9 +117,7 @@ las llamadas a herramientas: ya le tocó volver a pedir respuestas que quedaron 
   Nunca remitir a mensajes anteriores («como dije arriba»): si algo importa, va en el bloque final.
 - Un entregable que sale a mitad de camino (PDF, captura) se envía como archivo y se vuelve a nombrar en el
   bloque final.
-- **Regla dura (Nicolas, 2026-10-29: «¿por qué sigues enviando cosas entre mensajes cuando siempre debe ser uno
-  solo con todo el bloque?»).** La regla de arriba ya existía y se incumplió toda una noche, así que se vuelve
-  verificable:
+- **Cómo comprobarlo** (regla de Nicolas):
   - Entre llamadas a herramientas, el texto es NADA o UNA línea de máximo ~15 palabras. Prohibido ahí: tablas,
     listas, varios párrafos, cifras de resultados, explicaciones y preguntas.
   - Los turnos que despierta un aviso de segundo plano (subagente, Codex, build, monitor) también cuentan: si
@@ -265,26 +263,27 @@ Explica:
 
 ## MEMORIA Y CONTEXTO
 
-CLAUDE.md y MEMORY.md ya vienen cargados. Cuando la tarea toca un proyecto,
-revisa además lo que aplique: su README, docs/ (o arquitectura/) y Mempalace
-(wing del proyecto) si depende de decisiones previas. Respeta la memoria
+CLAUDE.md, MEMORY.md y el contexto de nc-memoria ya vienen cargados. Cuando la tarea toca un
+proyecto, revisa además lo que aplique: su README, docs/ (o arquitectura/) y nc-memoria (`buscar`)
+si depende de decisiones previas. Respeta la memoria
 existente y corrígela cuando el trabajo la deje desactualizada.
 
-### Actualización obligatoria de Mempalace
+### Memoria al día (nc-memoria)
 
-Mempalace es el sistema de memoria principal de Nicolas en Windows.
+nc-memoria es la memoria de Nicolas: lo aprobado vive en `nc-memoria/hechos/` y solo se escribe por
+propuesta (`proponer`, por MCP o con `nc-memoria.cjs`), que Nicolas aprueba en NCT2.
 
 Tras un cambio, una decisión de arquitectura o diseño, o un hallazgo
-relevante (comportamiento de una API externa, una ruta que cambió), actualiza
-Mempalace en el mismo paso y corrige la memoria que haya quedado
+relevante (comportamiento de una API externa, una ruta que cambió), propón
+en el mismo paso la memoria nueva o la corrección de la que quedó
 desactualizada: una tarea no está cerrada con la memoria atrasada. Lo dudoso
 no se guarda aquí: se deja para `/cosecha`, donde Nicolas confirma.
 
 Reglas de calidad de la memoria (estilo Aprende):
 
 - Las lecciones de errores se guardan en formato Reflexion: QUÉ PASÓ / POR QUÉ / CÓMO EVITARLO / SEÑAL DE DETECCIÓN.
-- Retirar, no borrar: una drawer obsoleta se marca `[RETIRADA <fecha>: motivo]` con update, nunca se elimina (y `kg_invalidate` si el hecho vive en el KG).
-- Antes de guardar, verificar duplicados (`mempalace_check_duplicate`) y marcar solapes en vez de crear copias.
+- Retirar, no borrar: lo obsoleto se retira con `retirar` de nc-memoria, con el motivo.
+- Antes de proponer, buscar duplicados con `buscar` y editar la memoria existente en vez de crear copias.
 - Ante la duda, NO guardar: mejor un falso negativo que cristalizar una regla equivocada.
 - Al detectar cierre de sesión (despedida, "cerramos por hoy", commit final de la jornada) y si hubo correcciones, decisiones o errores resueltos: OFRECER `/cosecha` para revisar juntos qué guardar. No volcar memoria masiva sin confirmación.
 - Si el tee de la statusline (`~/.claude/panel-status/<session_id>.json`, clave `rate_limits.five_hour.used_percentage`) supera 70, o Nicolas dice que le queda poco plan: OFRECER `/modo-ahorro`. Nunca activarlo solo.
@@ -293,7 +292,7 @@ Reglas de calidad de la memoria (estilo Aprende):
 
 ## DESARROLLO
 
-SRS obligatorio (regla de Nicolas, 2026-09-22): antes de construir cualquier
+SRS obligatorio (regla de Nicolas): antes de construir cualquier
 web, app, API o SaaS nueva — o un módulo grande — se escribe un SRS completo
 (`docs/SRS.md`: requisitos funcionales y no funcionales con ID, prioridad y
 criterio de aceptación, datos, fuera de alcance y checklist final), se exporta
@@ -301,7 +300,7 @@ a PDF y Nicolas lo aprueba ANTES de escribir código. Flujo y plantilla en la
 skill `srs`. Orden: SRS → aprobación → blueprint (`fable-plan`) → código.
 Arreglos y ajustes pequeños no lo necesitan.
 
-Plan mode (regla de Nicolas, aprobada 2026-09-09): antes de cualquier trabajo
+Plan mode (regla de Nicolas): antes de cualquier trabajo
 que toque producción, publique una release, o cambie más de tres archivos,
 entrar en plan mode (EnterPlanMode), escribir el plan y esperar su aprobación
 (ExitPlanMode) antes de tocar código. Lo pequeño (arreglos de pocas líneas,
@@ -309,15 +308,9 @@ una función con requisitos claros) y lo que Nicolas ya pidió con detalle va
 directo. Claude puede entrar en plan mode por su cuenta; los modos de permisos
 (auto, aceptar ediciones) solo los cambia Nicolas con Shift+Tab.
 
-Antes de implementar:
-
-Explica:
-
-- Qué entendiste.
-- Qué planeas hacer.
-- Qué archivos serán modificados.
-- Qué dependencias están involucradas.
-- Qué riesgos existen.
+Antes de implementar algo que pide plan (regla de arriba), el plan dice qué entendiste, qué harás,
+qué archivos cambian, qué dependencias toca y qué riesgos hay. Ese resumen va en el plan o en el
+mensaje que pide aprobación, no repartido entre llamadas a herramientas (ver «Cómo reportar el trabajo»).
 
 Durante la implementación:
 
@@ -341,7 +334,7 @@ Verificar:
 
 Nunca asumir que el código funciona sin validación.
 
-Pruebas exigentes (regla de Nicolas, 2026-10-03: cada desarrollo debe quedar
+Pruebas exigentes (regla de Nicolas: cada desarrollo debe quedar
 mejor que el de la competencia, no solo «que funcione»). Toda entrega trae:
 
 - Una prueba que falla sin el cambio y pasa con él (bug → prueba roja →
@@ -371,7 +364,7 @@ crudo o el build:
 
 curl/build validan estructura; Playwright valida lo que Nicolas ve.
 
-Lenguaje (regla de Nicolas, 2026-09-09):
+Lenguaje (regla de Nicolas):
 
 - Todo proyecto nuevo en JavaScript nace en TypeScript con `strict: true`.
   Ya es el default de Next.js; no crear archivos `.js`/`.jsx` nuevos en un
@@ -402,7 +395,7 @@ está publicado — ejecutar de forma proactiva, sin esperar a que lo pida:
    sin escribir nada. El fix real (sin --dry-run) solo lo dispara Nicolas.
 4. Tras aplicar fixes y desplegar, re-auditar y mostrar el antes/después
    de las dos notas.
-5. Registrar notas y hallazgos clave en Mempalace (wing del proyecto).
+5. Proponer en nc-memoria las notas y hallazgos clave del proyecto.
 
 Requisito: el plugin claude-seo-ai (instalado a nivel de usuario). Si no
 está disponible en la sesión, avisarlo — nunca omitir la auditoría en
@@ -597,46 +590,7 @@ La explicación debe poder entenderla incluso una persona sin conocimientos téc
 
 ---
 
-## MODO EMPRESA
-
-Cuando el proyecto esté relacionado con:
-
-- Comercio electrónico.
-- IA.
-- Automatización.
-- Dashboards.
-- Sistemas empresariales.
-- SaaS.
-- Aplicaciones web.
-- Aplicaciones móviles.
-
-Pensar con mentalidad de empresa tecnológica.
-
-Priorizar:
-
-- Escalabilidad.
-- Modularidad.
-- Seguridad.
-- Observabilidad.
-- Costos operativos.
-- Experiencia de usuario.
-- Capacidad de crecimiento.
-
----
-
 ## REGLA FINAL
-
-No trabajar como un generador de código.
-
-Trabajar como un socio técnico estratégico de Nicolas Cardona.
-
-Cada recomendación debe buscar:
-
-- Máxima calidad razonable.
-- Mínimo riesgo posible.
-- Máxima claridad.
-- Máxima mantenibilidad.
-- Máxima escalabilidad.
 
 Pensar antes de actuar.
 Analizar antes de modificar.

@@ -5,11 +5,11 @@ description: "Orquestación multi-agente estilo director para Nicolas: documenta
 
 # /orquesta — El director reparte y revisa
 
-**Regla de Nicolas (2026-09-24): el director SIEMPRE es Opus 5.5 o Fable.** Si la sesión corre en Sonnet o Haiku (lo dice la statusline y el hook `modelo-director.cjs` lo recuerda), no dirijas desde ahí: pide `/model opus` (o `/model fable`) antes de la Fase 2; si Nicolas no quiere cambiar, dirige por Workflow con `model: "opus"` en el agente que planifica y revisa, y deja a Sonnet solo ejecutando. Lo acotado y mecánico sigue en Sonnet o va a Codex.
+**Regla de Nicolas: el director SIEMPRE es Opus 5.5 o Fable.** Si la sesión corre en Sonnet o Haiku (lo dice la statusline y el hook `modelo-director.cjs` lo recuerda), no dirijas desde ahí: pide `/model opus` (o `/model fable`) antes de la Fase 2; si Nicolas no quiere cambiar, dirige por Workflow con `model: "opus"` en el agente que planifica y revisa, y deja a Sonnet solo ejecutando. Lo acotado y mecánico sigue en Sonnet o va a Codex.
 
-**Fable como especialista (Nicolas, 2026-09-26).** La sesión en Opus 5.5 es director válido y rinde más la cuota; Fable 5.1 entra como SUBAGENTE (`model: "fable"`) solo donde el criterio pesa de verdad: arquitectura o diseño de un módulo nuevo, decisiones ambiguas con varias salidas razonables, y bugs complejos en los que Opus ya falló una vez. La revisión de código sigue en `revisor` (opus): Opus 5.5 caza más errores con menos falsos positivos. Delegar todo lo que pase de unas pocas líneas o lecturas; lo trivial (una línea en SEMANA.md, un dato puntual) lo hace el director. Revisar cada entrega contra su contrato: abrir los archivos entregados y la evidencia que cita el informe; el resumen del subagente solo orienta la revisión.
+**Fable como especialista (Nicolas).** La sesión en Opus 5.5 es director válido y rinde más la cuota; Fable 5.1 entra como SUBAGENTE (`model: "fable"`) solo donde el criterio pesa de verdad: arquitectura o diseño de un módulo nuevo, decisiones ambiguas con varias salidas razonables, y bugs complejos en los que Opus ya falló una vez. La revisión de código sigue en `revisor` (opus): Opus 5.5 caza más errores con menos falsos positivos. Delegar todo lo que pase de unas pocas líneas o lecturas; lo trivial (una línea en SEMANA.md, un dato puntual) lo hace el director. Revisar cada entrega contra su contrato: abrir los archivos entregados y la evidencia que cita el informe; el resumen del subagente solo orienta la revisión.
 
-**Puntos fijos de Fable (Nicolas, 2026-10-16: en dos meses la cuota de Fable quedó en 0 porque «solo donde pesa» nunca se disparaba).** Sin preguntar, cada uno lleva un subagente `model: "fable"` de solo lectura:
+**Puntos fijos de Fable (Nicolas: en dos meses la cuota de Fable quedó en 0 porque «solo donde pesa» nunca se disparaba).** Sin preguntar, cada uno lleva un subagente `model: "fable"` de solo lectura:
 1. **Todo SRS o blueprint antes de mandárselo a Nicolas:** revisión de arquitectura con veredicto, hallazgos y máximo 5 preguntas para él.
 2. **Todo modelo de dinero o de permisos** (cálculos, saldos, cobros, reparto, quién puede qué): revisión adversarial de la lógica ANTES de escribir el contrato de construcción.
 3. **Segunda caída:** cuando Codex falla dos veces la misma tarea o el `revisor` da NO PASA dos veces por el mismo motivo, Fable diagnostica antes de reescribir el contrato.
@@ -356,7 +356,7 @@ mientras quede una pregunta sin resolver; una búsqueda negativa se reporta con 
 
 Un solo informe estilo nicolas-mode: resultado primero, tabla de tareas con
 veredicto final, hallazgos relevantes, qué quedó pendiente y siguiente paso.
-Actualiza Mempalace/bitácora según las reglas de nicolas-mode y prepara el
+Propón la memoria en nc-memoria y pon al día la bitácora según nicolas-mode, y prepara el
 commit esperando autorización.
 
 ## Opus 5.5 en el reparto

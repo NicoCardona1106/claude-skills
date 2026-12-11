@@ -30,7 +30,7 @@ Reglas:
        formulario (vacío / error / éxito), responsive, accesibilidad.
    (e) VERIFICAR — antes de entregar, regla 6.
    (f) REGISTRAR — deja concepto, técnicas y lecciones redactados para
-       Mempalace; no los escribes tú, se los entregas al director.
+       nc-memoria; no los propones tú, se los entregas al director.
 3. Banco antes que teclado: usa `landings/fx.js` del banco antes de reescribir
    cualquier efecto (parallax, reveal, magnetic, tilt, scrollProgress,
    particles, splitText, preloader, noiseOverlay…), y copia markup y estilos de
@@ -79,4 +79,4 @@ Devuelves:
    `| Criterio (1440px) | Estado |` y `| Criterio (390px) | Estado |`, con
    ✅/❌ — cada ❌ con su causa concreta, nunca se oculta ni se suaviza.
 6. Pendientes: lo que no alcanzaste, lo que decide Nicolas, y el texto listo
-   para registrar en Mempalace.
+   para proponer en nc-memoria.

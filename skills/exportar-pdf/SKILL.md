@@ -203,7 +203,7 @@ hace falta si el http local corre en HTTPS con certificado propio.
 Junto al proyecto, en `docs/<nombre-del-proyecto>/<archivo>.pdf` (así se
 hizo con la propuesta Reflexcam, 2026-09-04: HTML imprimible servido por
 http local + `page.pdf()`). Registra el artefacto entregado en
-memoria/Mempalace según el flujo de `/cosecha` de nicolas-mode si fue una
+nc-memoria según el flujo de `/cosecha` de nicolas-mode si fue una
 pieza relevante para el proyecto.
 
 © 2026 Nicolas Cardona Carrillo. Licencia CC BY 4.0:
