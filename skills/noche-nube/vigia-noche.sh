@@ -10,7 +10,7 @@ LOG=$T/vigia-noche-$FECHA.log
 declare -A antes quietas
 while :; do
   vivas=0
-  for w in $(tmux list-windows -t dia -F '#W' | grep '^n-' | grep -v '^n-vigia$'); do
+  for w in $(tmux list-windows -t dia -F '#W' | grep '^n-' | grep -v '^n-vigia'); do
     f=${w#n-}; F=${f^^}
     # 2-dic (Nicolas: que no se queden quietas para siempre): con la marca y la pantalla sin trabajo, se cierra la ventana
     if [ -e "$T/ENCARGO-TERMINADO-$F-$FECHA" ] || [ -e "$T/ENCARGO-TERMINADO-$w-$FECHA" ]; then
