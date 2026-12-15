@@ -15,7 +15,7 @@ disparo con la que ya funciona.
 | Entrada | Cómo |
 |---|---|
 | Transcripción pegada | usarla tal cual |
-| Página web / post (tododeia, blog, README) | corta: `WebFetch`. Larga o para citar: `WebFetch` resume y corta hacia los 40 KB, así que se baja con `curl -sL -A "NcInvestigacion/1.0" <url> -o pagina.html` a una carpeta de basura y se saca el texto literal con `node extraer-texto.cjs pagina.html > pagina.txt` (de esta skill) |
+| Página web / post (tododeia, blog, README) | corta: `WebFetch`. Larga o para citar: `WebFetch` resume y corta hacia los 40 KB, así que se baja con `curl -sL -A "NcInvestigacion/1.0" <url> -o pagina.html` a una carpeta de basura y se saca el texto literal con `node "$HOME/.claude/skills/video-a-skill/extraer-texto.cjs" pagina.html > pagina.txt` |
 | YouTube público | `agy` (Gemini lee el video por URL): `node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" agy "<pedido>" --de=claude --modelo=gemini-3.8-flash-high`. Pedido corto y concreto (en lecturas largas devuelve vacío): primero «pasos del método con minuto», luego un tramo si hace falta |
 | Reel / TikTok / video privado | pedir a Nicolas la transcripción o los subtítulos; no adivinar |
 
@@ -43,7 +43,8 @@ Separar con disciplina:
   (hooks, MCP, scripts, red) · límites o trampas que menciona · fuente con
   link.
 - **Etiqueta por regla**: cada paso o regla lleva de dónde salió, `[F2 · 7:15]`
-  (fuente 2, minuto 7:15) o `[F1]` si la fuente es una página sin tiempos; las
+  (fuente 2, minuto 7:15) o `[F1]` si la fuente es una página sin tiempos,
+  escrita después de la cita y en el mismo ítem o párrafo; las
   fuentes van numeradas al final de la ficha con su link. Sin etiqueta no hay
   forma de saber si la regla salió del video o de la imaginación.
 - **Citas cortas y el resto con palabras propias**: una cita literal va entre
@@ -60,13 +61,14 @@ Con fuente literal (transcripción con tiempos o texto sacado con
 y se corre:
 
 ```bash
-node comprobar-citas.cjs ficha.md F1=fuente1.txt F2=fuente2.txt
+node "$HOME/.claude/skills/video-a-skill/comprobar-citas.cjs" ficha.md F1=fuente1.txt F2=fuente2.txt
 ```
 
 Responde PASA / NO PASA por cita: que exista en su fuente a ±60 s de su minuto,
 que no pase de 25 palabras y que la ficha no repita 14 palabras seguidas de la
-fuente fuera de comillas. Una cita que no pasa se corrige o se quita; no se
-propone una regla apoyada en ella. (`node comprobar-citas.cjs --prueba` prueba
+fuente fuera de comillas. Una cita sin etiqueta, con la etiqueta mal escrita o
+vacía tampoco pasa. Una cita que no pasa se corrige o se quita; no se
+propone una regla apoyada en ella. (`node "$HOME/.claude/skills/video-a-skill/comprobar-citas.cjs" --prueba` prueba
 el script.)
 
 El script confirma que la cita existe, no que la regla diga lo mismo. Eso lo
