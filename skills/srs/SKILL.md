@@ -38,6 +38,15 @@ un ajuste visual. Ahí basta el plan de `nicolas-mode` → DESARROLLO.
    la aprobación del paso 7 para que Nicolas lo confirme) o **diferido** a
    la sección 7 de la plantilla (Fuera de alcance). No se genera el PDF con
    un marcador abierto.
+   Excepción, cuando el proyecto se vende, se cobra o tiene presupuesto: el dinero
+   disponible, las horas de Nicolas o del cliente, el precio y las ventas o
+   clientes actuales **nunca** se cierran con un
+   default declarado, porque un número plausible ahí se lee después como
+   dato. Si nadie lo sabe, queda en el documento como
+   `[FALTA: <dato> — lo consigue <persona o skill>]` y se lista en la
+   aprobación del paso 7. Un `[FALTA]` no bloquea el PDF; un
+   `[NEEDS CLARIFICATION]` sí. Si el PDF va a un cliente o socio, los
+   `[FALTA]` pasan a `## NOTAS INTERNAS` y se exporta con `--sin-internas`.
 4. **Gate B — pre-mortem.** Sobre el borrador, `fable-abogado-del-diablo`
    más los cuatro ángulos que esa skill no trae: premisa falsa (cuál, si es
    falsa, vuelve inútil todo), números a 10x y a 0,1x (volumen, costos de IA
@@ -56,10 +65,11 @@ un ajuste visual. Ahí basta el plan de `nicolas-mode` → DESARROLLO.
    tiene identidad, la skill `exportar-pdf`. Abrir el PDF y comprobar cortes
    de página y tablas.
 7. **Aprobación de Nicolas.** Presentar: alcance en 5 líneas, número de RF/RNF,
-   lo que quedó fuera, los defaults del Gate A por confirmar y los 2-3
-   riesgos principales del Gate B. Se construye solo cuando diga que
-   sí. Cambios posteriores de alcance → editar el SRS (sección 8, historial)
-   y regenerar el PDF, no parchear de palabra.
+   lo que quedó fuera, los defaults del Gate A por confirmar, los `[FALTA]`
+   con quién los consigue y los 2-3 riesgos principales del Gate B. Se
+   construye solo cuando diga que sí. Cambios posteriores de alcance →
+   editar el SRS (sección 8, historial) y regenerar el PDF, no parchear de
+   palabra.
 8. **Al cerrar el proyecto**, chulear la checklist del SRS y dejar el PDF
    final junto al primero (`SRS-v1.pdf`, `SRS-final.pdf`).
 
@@ -145,12 +155,17 @@ Lo que se pidió o se pensó y NO entra en esta versión, con motivo.
 - Sin diseño ni código dentro: el CÓMO va al blueprint.
 - Lo que ve un cliente o socio (nombres, precios, plazos) validado con
   Nicolas antes de hornearlo en el PDF.
+- Ningún dinero, hora, precio ni venta actual inventado: o tiene fuente o
+  está como `[FALTA: …]`.
 - Máximo útil: un SRS de 4-8 páginas para una app pequeña; más largo solo si
   el sistema lo exige.
 
 ---
 
 Patrones adaptados de the-architect (Hainrixz, MIT) — https://github.com/Hainrixz/the-architect
+
+Regla de los datos que nunca se suponen (`[FALTA]`): idea adaptada de founder-architect
+(soyenriquerocha, MIT) — https://github.com/soyenriquerocha/founder-architect
 
 Autor: Nicolas Cardona Carrillo. Licencia CC BY 4.0
 Origen: https://github.com/NicoCardona1106/claude-skills

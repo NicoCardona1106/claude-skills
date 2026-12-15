@@ -22,7 +22,8 @@ corta en la forma: Nicolas suele responder desde el celular.
 - Frases cortas, sin jerga innecesaria, sin preámbulo. Numerar `n/10` para
   que sepa cuánto falta.
 - Si la respuesta es vaga («normal», «lo de siempre»), repreguntar UNA vez
-  con un ejemplo concreto; si sigue vaga, anotar el supuesto y seguir.
+  con un ejemplo concreto; si sigue vaga, anotar el supuesto y seguir (salvo los cuatro datos
+  que nunca se suponen: esos quedan en `[FALTA: …]`, ver abajo).
 
 ## Antes de preguntar
 
@@ -30,6 +31,12 @@ Leer lo que ya existe (SEMANA.md, memoria del proyecto, Mempalace, docs del
 cliente, el repo). **No se pregunta lo que se puede deducir**: cada pregunta
 gastada en algo que ya estaba escrito es una pregunta menos para un hueco
 real. Si algo se dedujo, se dice en el resumen como supuesto.
+
+Cuando el proyecto se vende, se cobra o tiene presupuesto, hay cuatro datos que **nunca se
+suponen**: el dinero disponible, las horas de Nicolas (o del
+cliente), el precio y las ventas o clientes actuales. Un número plausible ahí convierte el
+plan en una apuesta que nadie hizo a sabiendas. Si no hay respuesta, quedan como
+`[FALTA: <dato> — lo consigue <persona o skill>]`, también cuando la respuesta fue vaga.
 
 ## Qué preguntar (ordenado por riesgo, no por plantilla)
 
@@ -66,6 +73,7 @@ secciones del SRS para pegarlo sin reescribir:
 - **No funcionales (5):** … (con medida)
 - **Fuera de alcance (7):** …
 - **Supuestos** (deducidos o sin respuesta clara): …
+- **Faltan (no se suponen):** `[FALTA: … — lo consigue …]` (dinero, horas, precio, ventas o clientes actuales)
 - **Dudas abiertas:** … (máx. 3)
 ```
 
@@ -82,7 +90,8 @@ proyecto.
 
 ---
 
-Idea adaptada de «Grill Me» (mattpocock/skills), reescrita para Nicolas.
+Idea adaptada de «Grill Me» (mattpocock/skills), reescrita para Nicolas. La regla de los
+datos que nunca se suponen viene de founder-architect (soyenriquerocha, MIT).
 
 © 2026 Nicolas Cardona Carrillo. Licencia CC BY 4.0:
 puede usarse y adaptarse conservando este crédito.

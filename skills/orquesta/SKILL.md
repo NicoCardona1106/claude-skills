@@ -388,4 +388,4 @@ Técnicas adaptadas de obra/superpowers (MIT, © 2025 Jesse Vincent) — https:/
 puede usarse y adaptarse conservando este crédito.
 Origen: https://github.com/NicoCardona1106/claude-skills
 
-**Donde viven los worktrees:** SIEMPRE en `C:\Users\NICO-C\Desktop\nc-workspace\temporales\<repo>-<bloque>`, nunca al lado del repo. Dependencias con `npm ci` dentro del worktree (nunca junction a `node_modules`); al terminar, borrar la carpeta y `git -C <repo> worktree prune`. Regla completa en el CLAUDE.md de nc-workspace.
+**Donde viven los worktrees:** SIEMPRE en `$HOME/Desktop/nc-workspace/temporales/<repo>-<bloque>` (en nube, `~/nc-workspace/temporales/<repo>-<bloque>`), nunca al lado del repo. Dependencias con `npm ci` dentro del worktree (nunca junction a `node_modules`); al terminar, borrar la carpeta y `git -C <repo> worktree prune`. Regla completa en el CLAUDE.md de nc-workspace.

@@ -14,7 +14,8 @@ Todo documento de Nicolas (SRS, propuestas, informes, guías, entregas) sale con
 su **formato único**, nunca con el estilo genérico de IA (nada de azul, nada de
 cabecera centrada con subrayados):
 
-- **Markdown → PDF:** `python C:\Users\NICO-C\Desktop\nc-workspace\propios\documentos-nicolas\herramientas\md-a-pdf.py archivo.md [--subtitulo "…"] [--sin-internas]`.
+- **Markdown → PDF:** `python "$HOME/Desktop/nc-workspace/propios/documentos-nicolas/herramientas/md-a-pdf.py" archivo.md [--subtitulo "…"] [--sin-internas]`
+  (en nube, bajo `~/nc-workspace`).
   Es la fuente de verdad del formato: cabecera negra (#0A0609) a sangre con la
   marca y el título dentro, lomo morado #831D9E de 3 mm en cada página, riel
   izquierdo de 26 mm con los números de sección, Geist + Geist Mono, tablas sin
@@ -105,14 +106,20 @@ ocupado, usa otro puerto; no mates lo que lo ocupa.
 
 ## Generar el PDF
 
-Playwright no está instalado globalmente — vive en la caché de npx en
-`C:\Users\NICO-C\AppData\Local\npm-cache\_npx\86170c4cd1c5da32\node_modules`
-(verifica con `ls` que existe; si hay varios hashes, cualquiera con
-`node_modules/playwright` sirve). Los binarios de Chromium no están
+Playwright no está instalado globalmente — vive en la caché de npx, en una carpeta con un hash
+que cambia de un equipo a otro; `NP` la encuentra (cualquiera con `node_modules/playwright`
+sirve). Los binarios de Chromium no están
 descargados, así que se lanza con `channel: 'chrome'`. Se ejecuta con:
 
 ```
-NODE_PATH="C:\Users\NICO-C\AppData\Local\npm-cache\_npx\86170c4cd1c5da32\node_modules" node exportar.cjs http://localhost:8080/propuesta.html propuesta.pdf A4
+NP=$(dirname "$(ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright | head -1)")
+[ -d "$NP/playwright" ] || echo "sin playwright en la caché de npx: corre npx playwright una vez"
+NODE_PATH="$NP" node exportar.cjs http://localhost:8080/propuesta.html propuesta.pdf A4
+```
+Este bloque es para Git Bash. En PowerShell (sin probar):
+```powershell
+$env:NODE_PATH = Split-Path (Get-Item "$(npm config get cache)\_npx\*\node_modules\playwright" | Select-Object -First 1).FullName
+node exportar.cjs …
 ```
 
 Script completo (`exportar.cjs`):

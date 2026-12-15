@@ -16,7 +16,7 @@ disparo con la que ya funciona.
 |---|---|
 | Transcripción pegada | usarla tal cual |
 | Página web / post (tododeia, blog, README) | corta: `WebFetch`. Larga o para citar: `WebFetch` resume y corta hacia los 40 KB, así que se baja con `curl -sL -A "NcInvestigacion/1.0" <url> -o pagina.html` a una carpeta de basura y se saca el texto literal con `node "$HOME/.claude/skills/video-a-skill/extraer-texto.cjs" pagina.html > pagina.txt` |
-| YouTube público | `agy` (Gemini lee el video por URL): `node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" agy "<pedido>" --de=claude --modelo=gemini-4-hydrogen-high`. Pedido corto y concreto (en lecturas largas devuelve vacío): primero «pasos del método con minuto», luego un tramo si hace falta |
+| YouTube público | `agy` (Gemini lee el video por URL): `node "$HOME/Desktop/nc-workspace/propios/N Coterminal/herramientas/delegar.cjs" agy "<pedido>" --de=claude --modelo=gemini-4-hydrogen-high` (en nube, `~/nc-workspace/propios/N-Coterminal/…`). Pedido corto y concreto (en lecturas largas devuelve vacío): primero «pasos del método con minuto», luego un tramo si hace falta |
 | Reel / TikTok / video privado | pedir a Nicolas la transcripción o los subtítulos; no adivinar |
 
 El plugin Watch (bradautomates/claude-video) NO está instalado; si algún día
@@ -126,8 +126,8 @@ decide.
 - Probarla con una tarea real en un subagente que solo ve la carpeta de la
   skill y la tarea, sin esta conversación: si necesita algo que solo estaba en
   el chat, falta en la skill.
-- Correr `node C:\Users\NICO-C\Desktop\nc-workspace\herramientas\claude-skills\sync.cjs`
-  (copia al repo y enlaza Codex y agy) y mostrar su salida. El commit espera
+- Correr `node "$HOME/Desktop/nc-workspace/herramientas/claude-skills/sync.cjs"`
+  (en nube, `~/nc-workspace/herramientas/…`; copia al repo y enlaza Codex y agy) y mostrar su salida. El commit espera
   autorización de Nicolas.
 
 ## Entrega

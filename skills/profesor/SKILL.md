@@ -41,7 +41,8 @@ y una recomendada (como en `grill-me`).
 
 ## La carpeta del tema
 
-Por defecto `C:\Users\NICO-C\Desktop\nc-workspace\aprendizaje\<tema>\`
+Por defecto `$HOME/Desktop/nc-workspace/aprendizaje/<tema>/`
+(en nube, `~/nc-workspace/aprendizaje/<tema>/`)
 (`<tema>` en kebab-case: `python`, `sql-postgres`, `guitarra`). Un tema por
 carpeta. Si Nicolas da otra ruta, se usa esa.
 

@@ -117,6 +117,17 @@ el crédito con enlace, abre un issue y se agrega de inmediato.
 Creative Architect: licencia MIT — © 2026 Enrique Rocha (@soyenriquerocha), tododeia.com. Se conservan `NOTICE` y
 `LICENSE-creative-architect` dentro de la skill. Fuente: https://github.com/Hainrixz/creative-architect
 
+## Enrique Rocha (soyenriquerocha/founder-architect)
+
+Ideas adaptadas, sin código del plugin; algunas frases cortas de las escalas siguen su
+redacción. En `juicio`, los criterios
+puntuados de 0 a 3 y marcados dato o supuesto, «lo que tendría que ser verdad» con su prueba
+barata, los desacuerdos sin promediar y la prueba de esta semana con su línea de éxito previa;
+en `grill-me` y `srs`, la regla de que dinero, horas, precio y ventas actuales nunca se suponen
+(`[FALTA]`); en `fable-plan`, la sección «Antes de construir: ¿cierra?» del Modo Blueprint.
+Licencia MIT — © 2026 Enrique Rocha (@soyenriquerocha), tododeia.com. Fuente:
+https://github.com/soyenriquerocha/founder-architect
+
 ## affaan-m/ECC (ECC)
 
 Ideas adaptadas (no copiadas) el 2026-11-22: `silent-failure-hunter` (caza de

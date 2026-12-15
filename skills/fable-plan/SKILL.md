@@ -157,6 +157,20 @@ arquetipo y lee su archivo en `architect/knowledge/archetypes/`:
 | Plataforma de contenido | `content-platform.md` |
 | E-commerce / Tienda | `ecommerce.md` |
 
+**Si el producto se va a vender o cobrar a terceros** (AgentKit, NivalPark, un SaaS, una
+tienda), una pregunta más en esta fase: «¿hay evidencia de que alguien paga?» (ventas,
+anticipos, una preventa). Diseñar bien algo que nadie compra es el error más caro, y el
+blueprint por sí solo nunca lo pregunta. Con la respuesta, el blueprint lleva arriba, antes de
+«1. Project Overview», una sección corta **«Antes de construir: ¿cierra?»**:
+- Precio, costo directo por cliente y lo que deja cada venta.
+- Clientes necesarios para cubrir los fijos y las horas de Nicolas (equilibrio).
+- La evidencia de demanda que hay hoy, o la prueba con dinero real recomendada antes del paso 1 del
+  orden de construcción (que la vean al menos 30 personas, con la línea de éxito escrita antes).
+
+Dinero, horas, precio y ventas actuales no se suponen: lo que falte queda
+`[FALTA: <dato> — lo consigue <persona o skill>]`. La sección no bloquea el blueprint; deja
+escrito el riesgo. Las cuentas se muestran paso a paso, no de cabeza.
+
 ### Fase 2 — Profundización
 Lee la sección del arquetipo en `architect/questions/phase-2-branches.md`.
 Haz 3-5 preguntas dirigidas. Consulta
@@ -180,7 +194,8 @@ Antes de presentar, los dos gates de la skill `srs` (pasos 3 y 4):
 ### Fase 4 — Generar
 1. Lee `architect/templates/blueprint-template.md` y
    `architect/templates/claude-md-template.md`.
-2. Compón el blueprint completo (16 secciones, incluye orden de construcción
+2. Compón el blueprint completo (16 secciones, más «Antes de construir: ¿cierra?»
+   al inicio si el producto se vende o se cobra; incluye orden de construcción
    numerado y el CLAUDE.md del proyecto destino). Cada paso del orden de
    construcción lleva cuatro campos:
    - **Hace:** qué construye y los archivos que crea o edita, con nombre.
@@ -255,6 +270,9 @@ El material de `architect/` menciona skills que aquí se mapean así:
 ---
 
 Patrones adaptados de the-architect (Hainrixz, MIT) — https://github.com/Hainrixz/the-architect
+
+Sección «Antes de construir: ¿cierra?»: idea adaptada de founder-architect (soyenriquerocha,
+MIT) — https://github.com/soyenriquerocha/founder-architect
 
 Técnicas adaptadas de obra/superpowers (MIT, © 2025 Jesse Vincent) — https://github.com/obra/superpowers
 

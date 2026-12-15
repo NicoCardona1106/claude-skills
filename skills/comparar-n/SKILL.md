@@ -39,13 +39,15 @@ contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
 2. **Worktrees en `temporales/`** (regla del CLAUDE.md de nc-workspace), uno
    por implementador, sufijo de letra en el bloque:
    ```bash
-   WS="C:/Users/NICO-C/Desktop/nc-workspace"
+   WS="$HOME/Desktop/nc-workspace"; [ -f "$WS/CLAUDE.md" ] || WS="$HOME/nc-workspace"   # en nube no está en el Escritorio
    BASE=$(git -C <repo> rev-parse HEAD)
    node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-a comparar/<bloque>-a --base=$BASE
    node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-b comparar/<bloque>-b --base=$BASE
    ```
    La herramienta corre `npm ci` en la raíz si hay `package-lock.json` (`--npm=a,b` para subcarpetas,
-   `--seco` para ver antes) y comprueba la rama. A mano: `git -C <repo> worktree add` + `npm ci`. **Nunca una junction
+   `--seco` para ver antes) y comprueba la rama. A mano (en nube no está `herramientas/git`):
+   `git -C <repo> worktree add "$WS/temporales/<repo>-<bloque>-a" -b comparar/<bloque>-a $BASE`
+   y `npm ci` dentro. **Nunca una junction
    a `node_modules`**: `git worktree remove --force` la sigue y borra el
    `node_modules` del repo real. Si hace falta `.env.local`, se COPIA (no se
    enlaza) y nunca se commitea.
