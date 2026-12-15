@@ -227,6 +227,10 @@ llamado a la acción. Antes de escribir, preguntar lo que falte: tema, a quién 
   como hipótesis explícita.
 - El llamado a la acción continúa la idea del reel, no es un anuncio suelto.
 - Entregar: guion literal, notas de imagen aparte y duración estimada leyendo en voz alta.
+- La duración se estima por sílabas, no por palabras: en español «anticipo» tarda más que «ya» y
+  contar palabras engaña. El ritmo es el de Nicolas, medido cronometrándolo al leer un guion y
+  guardado en `~/.claude/instagram/voz-nicolas.md`; mientras no esté medido, la duración va como
+  rango y se dice que falta calibrar.
 
 ## Stack de producción Reflexcam (2026-09)
 
