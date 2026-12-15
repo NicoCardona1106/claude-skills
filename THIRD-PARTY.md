@@ -20,7 +20,10 @@ https://github.com/anthropics/skills
 `page-cro`, `pricing-strategy`
 
 Licencia: MIT + Commons Clause — **prohíbe venderlas**; redistribución sin
-venta permitida conservando el aviso. Fuente:
+venta permitida conservando el aviso. En 2026-12 Nicolas Cardona Carrillo
+agregó a `video-content-strategist` la estimación de duración del guion por
+sílabas con su ritmo medido (idea de soyenriquerocha/instagram-architect, MIT).
+Fuente:
 https://github.com/borghei/Claude-Skills
 
 ## Daniel Agrici (AgriciDaniel/claude-seo)
@@ -66,7 +69,10 @@ Licencia: MIT — © 2026 Sergey Bulaev (ver `LICENSE.txt` en cada skill).
 Instalación parcial: 5 de las 9 skills, sin `lib/` (clientes de Apify, Publora
 y Pixfaro). El 2026-09-25 Nicolas Cardona Carrillo agregó reglas propias a
 `ig-hook-extractor` (gancho de máximo 12 palabras) e `ig-carousel-planner`
-(máximo 25 palabras por lámina). Fuente:
+(máximo 25 palabras por lámina). En 2026-12 agregó a `ig-hook-extractor` el
+paso de escribir 6 ganchos de al menos 3 fórmulas, calificarlos en seis señales
+y entregar los 3 mejores (idea de soyenriquerocha/instagram-architect y
+youtube-architect, MIT). Fuente:
 https://github.com/sergebulaev/instagram-skills
 
 ## Jake Schincariol (Jakeschincariol/instagram-agent-skill, adaptadas al español)
