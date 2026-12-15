@@ -27,6 +27,8 @@ sin que Nicolas lo autorice. Lo marcado como privado en `voz-nicolas.md` («Fuer
 | Frases citables | oraciones que ya sirven tal cual |
 
 Lista lo encontrado, con conteos, antes de escribir. Si salen menos de 4, el material es flaco y se dice.
+Cada hallazgo lleva de dónde salió (minuto de la transcripción, sha del commit, línea de la nota): así se vuelve a la fuente
+para grabar el clip o comprobar la cifra, y lo que no tiene fuente no entra.
 
 ## Formato por hallazgo
 - Afirmación, error, historia: **reel** (necesitan voz y cara).

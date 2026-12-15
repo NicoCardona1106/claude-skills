@@ -78,6 +78,11 @@ description of the Reel's first 3 seconds).
    3 seconds), it must work on its own without context, and no cheap clickbait
    ("you won't believe..."), agency vocabulary, emojis, or promised money or
    results. Read it aloud: if it sounds like a template or a guru, rewrite it.
+   Para el tema de Nicolas no se entrega un solo gancho: se escriben 6 de al
+   menos 3 fórmulas distintas, se califica cada uno en seis señales (dato
+   concreto o cifra, abre una pregunta, hay algo en juego, le habla a «tú»,
+   arranca sin saludo, se dice en unos 3 segundos) y se entregan los 3 mejores
+   con su puntaje. El puntaje ordena borradores; no promete vistas.
 9. **Audit the source.** Flag any AI tells so the user does not copy them.
 
 ## Example

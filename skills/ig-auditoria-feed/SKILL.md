@@ -15,6 +15,8 @@ Requiere la skill hermana `ig-ranking-mediana` (usa su `ranking.py`). Para audit
 - Mínimo: los posts y sus vistas. Si existe `~/.claude/instagram/bitacora.md` (qué gancho/formato usó cada post), léela.
 
 Con 30 posts hay patrón; con 6 no, y decirlo vale más que inventar uno. **No inventes cifras**: si falta un dato, pídelo.
+Confianza por tamaño de muestra: con menos de 6 piezas no se concluye nada; de 6 a 11, baja; de 12 a 29, media; 30 o más, alta.
+Un patrón cuenta cuando las piezas que lo tienen quedan al menos 20 % por encima o por debajo de la mediana propia; menos que eso es ruido.
 
 ## Medir (mostrando la cuenta)
 | Métrica | Cómo | Qué dice |
@@ -47,5 +49,7 @@ FONDO 5: 0,3x ...
 QUÉ DICE EL DATO (afirmación + evidencia + confianza + n)
 DEJAR DE HACER: ...   HACER MÁS: ...
 ```
+Lo que el dato desmintió (una fórmula que se creía buena y quedó bajo la mediana) se anota en la sección «No funciona» de
+`~/.claude/instagram/bitacora.md` con su n y su fecha, en vez de borrarlo: así la siguiente auditoría no lo vuelve a proponer.
 Cierra pasando las conclusiones a `ig-content-planner` (semana siguiente basada en evidencia) y a `ig-hook-extractor` (fórmulas que le sirven a ESTA cuenta).
 Los textos de salida pasan por `ig-humano`. Nada se publica ni se modifica en Instagram.
