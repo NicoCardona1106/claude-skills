@@ -17,11 +17,12 @@ Inversionista, 4 y 5). Nada de Codex ni agy.
 
 ## Paso 1: armar el expediente
 
-Crear `C:\Users\NICO-C\Desktop\nc-workspace\temporales\juicio-<tema>\expediente.md` con:
+Crear `$HOME/Desktop/nc-workspace/temporales/juicio-<tema>/expediente.md` con:
 
 1. **Ideas numeradas**, cada una en 2-4 líneas y con su fuente.
-2. **Lo que Nicolas YA tiene**: leer `C:\Users\NICO-C\.claude\projects\C--Users-NICO-C-Desktop-nc-workspace\memory\MEMORY.md`
-   (y los archivos de proyecto que toquen las ideas). Incluir estado real, no supuesto.
+2. **Lo que Nicolas YA tiene**: el índice de memoria (`MEMORY.md`, que llega cargado al iniciar
+   la sesión) y las notas de nc-memoria de los proyectos que toquen las ideas. Incluir estado
+   real, no supuesto.
 3. **Formato de respuesta** de cada juez: por idea, veredicto de su escala + 2-4 líneas con
    números cuando haya; sin relleno; si duplica algo existente, decirlo.
 
@@ -36,11 +37,12 @@ Cada juez recibe la ruta del expediente y su escala. Ninguno edita archivos.
 | Ingeniero | Codex, solo lectura | FÁCIL / MEDIO / DIFÍCIL / NO VIABLE + horas | Costo real de construirla sobre lo existente |
 | Inversionista | agy, con web | INVIERTO / TAL VEZ / NO INVIERTO | Retorno y precios; verifica hechos en la web y cita fuente específica |
 
-Codex y agy se llaman con el delegador (no en cadena; agy y Codex tardan minutos):
+Codex y agy se llaman con el delegador (no en cadena; agy y Codex tardan minutos). `$HOME` entre
+comillas dobles se expande igual en Git Bash y en PowerShell, así que sirve en los dos equipos:
 
 ```
-node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" codex "<tarea>" --de=claude
-node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" agy "<tarea>" --de=claude
+node "$HOME/Desktop/nc-workspace/propios/N Coterminal/herramientas/delegar.cjs" codex "<tarea>" --de=claude
+node "$HOME/Desktop/nc-workspace/propios/N Coterminal/herramientas/delegar.cjs" agy "<tarea>" --de=claude
 ```
 
 La tarea incluye: ruta del expediente, el rol, la escala y "solo lectura, no edites nada".

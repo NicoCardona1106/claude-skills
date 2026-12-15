@@ -14,7 +14,7 @@ Nada de terceros se instala ni se abre con una IA adentro hasta tener la FICHA y
 0. **Origen:** confirmar que el repo o paquete es el oficial: el dueño en GitHub, el publicador en npm
    (`npm view <pkg> maintainers repository`) y el enlace desde el sitio oficial. Un nombre parecido o un
    README copiado no prueba nada.
-1. Carpeta nueva y vacía: `C:/Users/NICO-C/Desktop/nc-workspace/temporales/cuarentena/<nombre>/` (fuera de todo repo).
+1. Carpeta nueva y vacía: `$HOME/Desktop/nc-workspace/temporales/cuarentena/<nombre>/` (fuera de todo repo).
 2. Zip: listarlo ANTES de extraer. En el PC el comando `py` no existe (verificado 2026-11-22) y `python` es el venv de Hermes: usar `python -I` con `zipfile` y comprobar `python --version`; si hay `py -3`, preferirlo. No extraer entradas con `..`, rutas absolutas, letra de unidad ni symlinks.
 3. Repo: clonar sin ejecutar nada (`git clone --no-checkout` + revisar; sin submódulos ni hooks).
 4. Tras extraer, renombrar a `*.cuarentena`: `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, `.codex/` (y `GEMINI.md`, `.cursor/`) para que ninguna herramienta los cargue.
