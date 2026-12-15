@@ -51,8 +51,8 @@ Cada juez recibe la ruta del expediente y su escala. Ninguno edita archivos.
 | Inversionista | agy, con web | INVIERTO / TAL VEZ / NO INVIERTO | Retorno y precios; verifica hechos en la web y cita fuente específica |
 
 Codex y agy se llaman con el delegador (no en cadena; agy y Codex tardan minutos). `$HOME` entre
-comillas dobles se expande igual en Git Bash y en PowerShell, así que sirve en el PC y en el portátil. En nube
-la ruta es `~/nc-workspace/propios/N-Coterminal/herramientas/delegar.cjs`:
+comillas dobles se expande igual en Git Bash y en PowerShell, así que sirve en el PC y en el
+portátil. En nube la ruta es `~/nc-workspace/propios/N-Coterminal/herramientas/delegar.cjs`:
 
 ```
 node "$HOME/Desktop/nc-workspace/propios/N Coterminal/herramientas/delegar.cjs" codex "<tarea>" --de=claude
@@ -80,16 +80,17 @@ Los jueces opinan, el Juez decide. Antes de dictar:
 Escribir `veredicto.md` en la misma carpeta:
 
 1. Tabla `idea | Creyente | Escéptico | Ingeniero | Inversionista | VEREDICTO`. Cada celda de
-   juez lleva su etiqueta, su puntaje y cuántos puntos son dato (`RESISTE · 7/12 (2 dato)`),
+   juez lleva su etiqueta, su puntaje y cuántos de esos puntos vienen de criterios `dato`
+   (`RESISTE · 7/12 (2 de dato)`),
    y el veredicto final va en negrita:
    **ADOPTAR / PROBAR / POSTERGAR / DESCARTAR**, con una condición corta si aplica (bloqueos,
    "primero X").
 2. Sección **Correcciones del juez a los jueces**: cada error detectado y qué era lo cierto.
 3. Sección **Desacuerdos tal cual**: dónde no coincidieron los jueces y quién dijo qué. No se
    promedian ni se suavizan: un desacuerdo escondido es justo el riesgo que nadie vuelve a mirar.
-4. Sección **La prueba de esta semana**: una sola, la más barata entre las que propusieron los
-   jueces para las ideas en ADOPTAR o PROBAR (si son varias, la de la idea con más riesgo sin
-   probar; si ninguna queda, «sin prueba: nada pasó»), con su línea de éxito escrita antes de
+4. Sección **La prueba de esta semana**: una sola: la más barata de las que propusieron los
+   jueces para la idea en ADOPTAR o PROBAR con más riesgo sin probar (si ninguna queda en
+   ADOPTAR o PROBAR, se escribe «sin prueba esta semana»), con su línea de éxito escrita antes de
    hacerla («si de 30 personas que la ven, 3 dejan anticipo, sigue»). El umbral se fija antes
    para que nadie lo mueva después y la idea pase sin merecerlo.
 

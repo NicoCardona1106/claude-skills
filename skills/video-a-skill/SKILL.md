@@ -126,8 +126,8 @@ decide.
 - Probarla con una tarea real en un subagente que solo ve la carpeta de la
   skill y la tarea, sin esta conversación: si necesita algo que solo estaba en
   el chat, falta en la skill.
-- Correr `node "$HOME/Desktop/nc-workspace/herramientas/claude-skills/sync.cjs"` (en nube, `~/nc-workspace/herramientas/…`)
-  (copia al repo y enlaza Codex y agy) y mostrar su salida. El commit espera
+- Correr `node "$HOME/Desktop/nc-workspace/herramientas/claude-skills/sync.cjs"`
+  (en nube, `~/nc-workspace/herramientas/…`; copia al repo y enlaza Codex y agy) y mostrar su salida. El commit espera
   autorización de Nicolas.
 
 ## Entrega

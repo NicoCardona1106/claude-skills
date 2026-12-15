@@ -38,7 +38,7 @@ un ajuste visual. Ahí basta el plan de `nicolas-mode` → DESARROLLO.
    la aprobación del paso 7 para que Nicolas lo confirme) o **diferido** a
    la sección 7 de la plantilla (Fuera de alcance). No se genera el PDF con
    un marcador abierto.
-   Excepción, cuando el proyecto se vende o tiene presupuesto: el dinero
+   Excepción, cuando el proyecto se vende, se cobra o tiene presupuesto: el dinero
    disponible, las horas de Nicolas o del cliente, el precio y las ventas o
    clientes actuales **nunca** se cierran con un
    default declarado, porque un número plausible ahí se lee después como

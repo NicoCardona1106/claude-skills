@@ -98,15 +98,21 @@ Límites verificados contra `@playwright/mcp` 0.0.80 instalado:
 ## Con script propio
 
 Playwright no está instalado globalmente — vive en la caché de npx, en una carpeta con un hash
-que cambia de un equipo a otro; `NP` la encuentra (cualquiera con `node_modules/playwright` sirve). Los binarios de Chromium no están
+que cambia de un equipo a otro; `NP` la encuentra (cualquiera con `node_modules/playwright`
+sirve). Los binarios de Chromium no están
 descargados, así que se lanza con `channel: 'chrome'` (usa el Chrome
 instalado). Se ejecuta con:
 
 ```
 NP=$(dirname "$(ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright | head -1)")
+[ -d "$NP/playwright" ] || echo "sin playwright en la caché de npx: corre npx playwright una vez"
 NODE_PATH="$NP" node verificar.cjs http://localhost:8080 1440,390 capturas-visual
 ```
-Los bloques son para Git Bash; en PowerShell, `$env:NODE_PATH = "<ruta>"; node …`.
+Este bloque es para Git Bash. En PowerShell (sin probar):
+```powershell
+$env:NODE_PATH = Split-Path (Get-Item "$(npm config get cache)\_npx\*\node_modules\playwright" | Select-Object -First 1).FullName
+node verificar.cjs …
+```
 
 Script completo (`verificar.cjs`):
 

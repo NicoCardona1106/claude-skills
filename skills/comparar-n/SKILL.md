@@ -45,7 +45,9 @@ contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
    node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-b comparar/<bloque>-b --base=$BASE
    ```
    La herramienta corre `npm ci` en la raíz si hay `package-lock.json` (`--npm=a,b` para subcarpetas,
-   `--seco` para ver antes) y comprueba la rama. A mano (en nube no está `herramientas/git`): `git -C <repo> worktree add "$WS/temporales/<repo>-<bloque>-a" -b comparar/<bloque>-a $BASE` + `npm ci`. **Nunca una junction
+   `--seco` para ver antes) y comprueba la rama. A mano (en nube no está `herramientas/git`):
+   `git -C <repo> worktree add "$WS/temporales/<repo>-<bloque>-a" -b comparar/<bloque>-a $BASE`
+   y `npm ci` dentro. **Nunca una junction
    a `node_modules`**: `git worktree remove --force` la sigue y borra el
    `node_modules` del repo real. Si hace falta `.env.local`, se COPIA (no se
    enlaza) y nunca se commitea.

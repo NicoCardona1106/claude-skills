@@ -65,8 +65,8 @@ la `verify` lo usa como lista de qué revisar según lo que cambió el commit.
 4. Commit aparte, solo con la skill (flujo de git de `nicolas-mode`, con su línea `Verificado:`).
 5. Avisar que Claude Code solo la detecta **al iniciar sesión**: hace falta una sesión nueva.
 
-Proyectos de Nicolas: `$HOME/Desktop/nc-workspace/propios/` (en nube, `~/nc-workspace/propios/`; npersonal, hub-crm,
-N Coterminal, isla-dinamica, nconvertir...). Al 2026-11-22 ninguno tiene todavía su `verify`.
+Proyectos de Nicolas (npersonal, hub-crm, N Coterminal, isla-dinamica, nconvertir...):
+`$HOME/Desktop/nc-workspace/propios/` (en nube, `~/nc-workspace/propios/`). Al 2026-11-22 ninguno tiene todavía su `verify`.
 
 Inspirada en la guía de tododeia de @soyenriquerocha («5 reglas del equipo de Claude Code»,
 basada en un post de Addy Osmani en el blog de Claude, 16-nov-2026) y en la documentación oficial

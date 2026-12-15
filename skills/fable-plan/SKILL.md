@@ -195,7 +195,7 @@ Antes de presentar, los dos gates de la skill `srs` (pasos 3 y 4):
 1. Lee `architect/templates/blueprint-template.md` y
    `architect/templates/claude-md-template.md`.
 2. Compón el blueprint completo (16 secciones, más «Antes de construir: ¿cierra?»
-   al inicio si el producto se vende; incluye orden de construcción
+   al inicio si el producto se vende o se cobra; incluye orden de construcción
    numerado y el CLAUDE.md del proyecto destino). Cada paso del orden de
    construcción lleva cuatro campos:
    - **Hace:** qué construye y los archivos que crea o edita, con nombre.

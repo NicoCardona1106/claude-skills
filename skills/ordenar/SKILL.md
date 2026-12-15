@@ -1,6 +1,6 @@
 ---
 name: ordenar
-description: Ordena el Escritorio de Nicolas y nc-workspace cada ~3 días: propone una lista de movimientos (PDFs y APK viejos, carpetas de prueba generadas, worktrees de temporales\ ya fusionados, respaldos sueltos), hace un zip de respaldo y SOLO mueve con su sí; nunca borra. Usar cuando Nicolas diga 'ordena', 'organiza el escritorio', 'limpia temporales', '/ordenar', o cuando el aviso de inicio diga «toca ordenar».
+description: Ordena el Escritorio de Nicolas y nc-workspace cada ~3 días: propone una lista de movimientos (PDFs y APK viejos, carpetas de prueba generadas, worktrees de temporales/ ya fusionados, respaldos sueltos), hace un zip de respaldo y SOLO mueve con su sí; nunca borra. Usar cuando Nicolas diga 'ordena', 'organiza el escritorio', 'limpia temporales', '/ordenar', o cuando el aviso de inicio diga «toca ordenar».
 ---
 
 # Ordenar Escritorio y nc-workspace
@@ -23,18 +23,18 @@ vigente de cada documento, el APK más nuevo de cada app, nada que tenga cambios
 
 ## Pasos
 
-1. **Inventario (solo lectura).** Lista cada zona con tamaño y fecha. Para cada worktree de `temporales\`:
+1. **Inventario (solo lectura).** Lista cada zona con tamaño y fecha. Para cada worktree de `temporales/`:
    `git -C <wt> status --porcelain` y si su rama está en `origin` fusionada (`git branch -r --merged origin/<main>`).
 2. **Propuesta.** Una tabla: archivo/carpeta · por qué sobra · destino. Agrupa por zona. Marca con ⚠️ lo dudoso
    (cambios sin commit, rama sin fusionar, archivo de hoy) y déjalo fuera por defecto.
 3. **Espera el sí.** Nicolas puede quitar filas. Nada se mueve antes.
-4. **Respaldo.** Zip de todo lo que se va a mover en `nc-workspace\archivo\respaldos\orden-<AAAA-MM-DD>.zip`
+4. **Respaldo.** Zip de todo lo que se va a mover en `nc-workspace/archivo/respaldos/orden-<AAAA-MM-DD>.zip`
    (`Compress-Archive`); comprueba que el zip abre y cuántos archivos tiene.
 5. **Mover** con `Move-Item` (o `git worktree remove` + `git -C <repo> worktree prune` para worktrees limpios).
    Nunca `Remove-Item` sobre lo de Nicolas. Recuerda: ningún worktree lleva junction a `node_modules`
    (`worktree remove --force` seguiría la junction).
 6. **Cierre.** Escribe la fecha de hoy en `~/.claude/orden-ultima.txt` (formato `AAAA-MM-DD`), reporta qué se movió,
-   cuánto espacio quedó libre en `temporales\` y dónde está el zip.
+   cuánto espacio quedó libre en `temporales/` y dónde está el zip.
 
 ## Pasada «Limpieza de la configuración de Claude»
 
@@ -58,9 +58,9 @@ huérfanas para la próxima `/cosecha --review`). Se corre aparte o con «ordena
 **Reglas de la pasada:**
 - Tabla numerada ordenada por confianza (roto/huérfano = alta; solo viejo = baja), máximo ~20 por corrida.
 - Confirmar **uno por uno**: no hay «sí a todo». Lo dudoso va fuera por defecto.
-- Nunca borrar: renombrar a `.disabled` o mover a `nc-workspacerchivo\config-claude\<AAAA-MM-DD>\`, con el zip
+- Nunca borrar: renombrar a `.disabled` o mover a `nc-workspace/archivo/config-claude/<AAAA-MM-DD>/`, con el zip
   de respaldo del paso 4 de arriba. Antes de tocar un JSON, copia `.bak` al lado.
-- Registrar en `nc-workspacerchivo\config-claude\<AAAA-MM-DD>\LEEME.md` qué se hizo y cómo deshacerlo
+- Registrar en `nc-workspace/archivo/config-claude/<AAAA-MM-DD>/LEEME.md` qué se hizo y cómo deshacerlo
   (ruta de origen, comando inverso). Reportar a Nicolas el mismo resumen.
 
 ## Rutina
