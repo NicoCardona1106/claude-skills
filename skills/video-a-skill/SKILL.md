@@ -16,7 +16,7 @@ disparo con la que ya funciona.
 |---|---|
 | Transcripción pegada | usarla tal cual |
 | Página web / post (tododeia, blog, README) | `WebFetch` |
-| YouTube público | `agy` (Gemini lee el video por URL): `node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" agy "<pedido>" --de=claude --modelo=gemini-3.8-flash-high`. Pedido corto y concreto (en lecturas largas devuelve vacío): primero «pasos del método con minuto», luego un tramo si hace falta |
+| YouTube público | `agy` (Gemini lee el video por URL): `node "C:\Users\NICO-C\Desktop\nc-workspace\propios\N Coterminal\herramientas\delegar.cjs" agy "<pedido>" --de=claude --modelo=gemini-4-hydrogen-high`. Pedido corto y concreto (en lecturas largas devuelve vacío): primero «pasos del método con minuto», luego un tramo si hace falta |
 | Reel / TikTok / video privado | pedir a Nicolas la transcripción o los subtítulos; no adivinar |
 
 El plugin Watch (bradautomates/claude-video) NO está instalado; si algún día
