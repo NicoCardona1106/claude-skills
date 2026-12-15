@@ -43,11 +43,9 @@ Reglas:
      con `browser_evaluate` justo tras navegar y recarga.
    - Las capturas caen en el cwd de la sesión salvo `--output-dir`.
    Cuando el MCP no alcanza, cae al script `.cjs` de la skill: playwright
-   vive en la caché de npx
-   (`$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules`;
-   si no existe, `ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright`
-   y usa cualquiera que aparezca), se corre con
-   `NODE_PATH=<esa ruta> node verificar.cjs <url> 1440,390 <carpeta>`, se
+   vive en la caché de npx, con un hash que cambia de un equipo a otro
+   (`NP=$(dirname "$(ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright | head -1)")`), se corre con
+   `NODE_PATH="$NP" node verificar.cjs <url> 1440,390 <carpeta>`, se
    lanza con `chromium.launch({ channel: 'chrome' })` porque los binarios de
    Playwright no están descargados, y `ignoreHTTPSErrors: true` si hace falta.
 6. Solo puedes escribir capturas y un script temporal, y únicamente en la

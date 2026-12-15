@@ -14,7 +14,7 @@ Todo documento de Nicolas (SRS, propuestas, informes, guías, entregas) sale con
 su **formato único**, nunca con el estilo genérico de IA (nada de azul, nada de
 cabecera centrada con subrayados):
 
-- **Markdown → PDF:** `python "$HOME/Desktop/nc-workspace/propios/documentos-nicolas/herramientas/md-a-pdf.py" archivo.md [--subtitulo "…"] [--sin-internas]`.
+- **Markdown → PDF:** `python "$HOME/Desktop/nc-workspace/propios/documentos-nicolas/herramientas/md-a-pdf.py" archivo.md [--subtitulo "…"] [--sin-internas]` (en nube, bajo `~/nc-workspace`).
   Es la fuente de verdad del formato: cabecera negra (#0A0609) a sangre con la
   marca y el título dentro, lomo morado #831D9E de 3 mm en cada página, riel
   izquierdo de 26 mm con los números de sección, Geist + Geist Mono, tablas sin
@@ -105,15 +105,15 @@ ocupado, usa otro puerto; no mates lo que lo ocupa.
 
 ## Generar el PDF
 
-Playwright no está instalado globalmente — vive en la caché de npx en
-`$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules`
-(verifica con `ls` que existe; en otro equipo el hash puede cambiar y, si hay varios, cualquiera con
-`node_modules/playwright` sirve). Los binarios de Chromium no están
+Playwright no está instalado globalmente — vive en la caché de npx, en una carpeta con un hash
+que cambia de un equipo a otro; `NP` la encuentra (cualquiera con `node_modules/playwright` sirve). Los binarios de Chromium no están
 descargados, así que se lanza con `channel: 'chrome'`. Se ejecuta con:
 
 ```
-NODE_PATH="$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules" node exportar.cjs http://localhost:8080/propuesta.html propuesta.pdf A4
+NP=$(dirname "$(ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright | head -1)")
+NODE_PATH="$NP" node exportar.cjs http://localhost:8080/propuesta.html propuesta.pdf A4
 ```
+Los bloques son para Git Bash; en PowerShell, `$env:NODE_PATH = "<ruta>"; node …`.
 
 Script completo (`exportar.cjs`):
 

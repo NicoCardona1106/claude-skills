@@ -32,7 +32,8 @@ cliente, el repo). **No se pregunta lo que se puede deducir**: cada pregunta
 gastada en algo que ya estaba escrito es una pregunta menos para un hueco
 real. Si algo se dedujo, se dice en el resumen como supuesto.
 
-Hay cuatro datos que **nunca se suponen**: el dinero disponible, las horas de Nicolas (o del
+Cuando el proyecto se vende, se cobra o tiene presupuesto, hay cuatro datos que **nunca se
+suponen**: el dinero disponible, las horas de Nicolas (o del
 cliente), el precio y las ventas o clientes actuales. Un número plausible ahí convierte el
 plan en una apuesta que nadie hizo a sabiendas. Si no hay respuesta, quedan como
 `[FALTA: <dato> — lo consigue <persona o skill>]`, también cuando la respuesta fue vaga.

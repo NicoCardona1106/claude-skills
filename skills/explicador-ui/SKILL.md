@@ -6,7 +6,7 @@ description: "Video explicador vertical 9:16 (Reels/TikTok/Stories) hecho con in
 # Explicador de interfaz (9:16)
 
 Un reel de 15-40 s que explica un producto en pasos, con una interfaz dibujada a la medida y la marca del proyecto.
-Se construye con `$HOME/Desktop/nc-workspace/herramientas/video-propio/` (leer su `README.md`: campos del
+Se construye con `$HOME/Desktop/nc-workspace/herramientas/video-propio/` (solo en el PC; leer su `README.md`: campos del
 `video.json`, comandos y reglas del motor). Esta skill pone la receta y el criterio.
 
 **Se apoya en, sin repetirlas:**

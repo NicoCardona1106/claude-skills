@@ -164,8 +164,8 @@ blueprint por sí solo nunca lo pregunta. Con la respuesta, el blueprint lleva a
 «1. Project Overview», una sección corta **«Antes de construir: ¿cierra?»**:
 - Precio, costo directo por cliente y lo que deja cada venta.
 - Clientes necesarios para cubrir los fijos y las horas de Nicolas (equilibrio).
-- La evidencia de demanda que hay hoy, o la prueba con dinero real recomendada antes del paso 1
-  (que la vean al menos 30 personas, con la línea de éxito escrita antes).
+- La evidencia de demanda que hay hoy, o la prueba con dinero real recomendada antes del paso 1 del
+  orden de construcción (que la vean al menos 30 personas, con la línea de éxito escrita antes).
 
 Dinero, horas, precio y ventas actuales no se suponen: lo que falte queda
 `[FALTA: <dato> — lo consigue <persona o skill>]`. La sección no bloquea el blueprint; deja
@@ -194,7 +194,8 @@ Antes de presentar, los dos gates de la skill `srs` (pasos 3 y 4):
 ### Fase 4 — Generar
 1. Lee `architect/templates/blueprint-template.md` y
    `architect/templates/claude-md-template.md`.
-2. Compón el blueprint completo (16 secciones, incluye orden de construcción
+2. Compón el blueprint completo (16 secciones, más «Antes de construir: ¿cierra?»
+   al inicio si el producto se vende; incluye orden de construcción
    numerado y el CLAUDE.md del proyecto destino). Cada paso del orden de
    construcción lleva cuatro campos:
    - **Hace:** qué construye y los archivos que crea o edita, con nombre.

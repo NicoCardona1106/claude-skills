@@ -38,13 +38,15 @@ un ajuste visual. Ahí basta el plan de `nicolas-mode` → DESARROLLO.
    la aprobación del paso 7 para que Nicolas lo confirme) o **diferido** a
    la sección 7 de la plantilla (Fuera de alcance). No se genera el PDF con
    un marcador abierto.
-   Excepción: el dinero disponible, las horas de Nicolas o del cliente, el
-   precio y las ventas o clientes actuales **nunca** se cierran con un
+   Excepción, cuando el proyecto se vende o tiene presupuesto: el dinero
+   disponible, las horas de Nicolas o del cliente, el precio y las ventas o
+   clientes actuales **nunca** se cierran con un
    default declarado, porque un número plausible ahí se lee después como
    dato. Si nadie lo sabe, queda en el documento como
    `[FALTA: <dato> — lo consigue <persona o skill>]` y se lista en la
    aprobación del paso 7. Un `[FALTA]` no bloquea el PDF; un
-   `[NEEDS CLARIFICATION]` sí.
+   `[NEEDS CLARIFICATION]` sí. Si el PDF va a un cliente o socio, los
+   `[FALTA]` pasan a `## NOTAS INTERNAS` y se exporta con `--sin-internas`.
 4. **Gate B — pre-mortem.** Sobre el borrador, `fable-abogado-del-diablo`
    más los cuatro ángulos que esa skill no trae: premisa falsa (cuál, si es
    falsa, vuelve inútil todo), números a 10x y a 0,1x (volumen, costos de IA
@@ -64,9 +66,10 @@ un ajuste visual. Ahí basta el plan de `nicolas-mode` → DESARROLLO.
    de página y tablas.
 7. **Aprobación de Nicolas.** Presentar: alcance en 5 líneas, número de RF/RNF,
    lo que quedó fuera, los defaults del Gate A por confirmar, los `[FALTA]`
-   con quién los consigue y los 2-3 riesgos principales del Gate B. Se construye solo cuando diga que
-   sí. Cambios posteriores de alcance → editar el SRS (sección 8, historial)
-   y regenerar el PDF, no parchear de palabra.
+   con quién los consigue y los 2-3 riesgos principales del Gate B. Se
+   construye solo cuando diga que sí. Cambios posteriores de alcance →
+   editar el SRS (sección 8, historial) y regenerar el PDF, no parchear de
+   palabra.
 8. **Al cerrar el proyecto**, chulear la checklist del SRS y dejar el PDF
    final junto al primero (`SRS-v1.pdf`, `SRS-final.pdf`).
 

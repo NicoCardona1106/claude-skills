@@ -17,7 +17,8 @@ Inversionista, 4 y 5). Nada de Codex ni agy.
 
 ## Paso 1: armar el expediente
 
-Crear `$HOME/Desktop/nc-workspace/temporales/juicio-<tema>/expediente.md` con:
+Crear `$HOME/Desktop/nc-workspace/temporales/juicio-<tema>/expediente.md` (en nube,
+`~/nc-workspace/temporales/…`) con:
 
 1. **Ideas numeradas**, cada una en 2-4 líneas y con su fuente.
 2. **Lo que Nicolas YA tiene**: el índice de memoria (`MEMORY.md`, que llega cargado al iniciar
@@ -26,14 +27,14 @@ Crear `$HOME/Desktop/nc-workspace/temporales/juicio-<tema>/expediente.md` con:
 3. **Formato de respuesta** de cada juez, por idea:
    - Veredicto de su escala + 2-4 líneas con números cuando haya; sin relleno; si duplica algo
      existente, decirlo.
-   - **Criterios con puntaje:** 3-5 criterios de su propio enfoque, cada uno de 0 a 3 (0 = nada
-     lo sostiene o hay evidencia en contra, 1 = solo un supuesto, 2 = hay indicios, 3 = un dato
-     verificable), marcado `dato` o `supuesto` y con una línea de porqué. Un criterio `supuesto`
-     no pasa de 2. Así queda separado lo que se sabe de lo que se cree, y el Juez sabe qué
-     verificar.
+   - **Criterios con puntaje:** 3-5 criterios de su propio enfoque, cada uno de 0 a 3 según cuánto
+     sostiene la idea, también para el Escéptico (alto = la idea resiste): 0 = evidencia en
+     contra, 1 = supuesto sin indicios, 2 = supuesto con indicios, 3 = dato verificable. Va
+     marcado `dato` o `supuesto` y con una línea de porqué; solo un `dato` llega a 3.
+     Así queda separado lo que se sabe de lo que se cree, y el Juez sabe qué verificar.
    - **Lo que tendría que ser verdad:** 3 cosas que tendrían que cumplirse para que la idea
      funcione. Cada una con la prueba más barata para saberlo (qué se hace y cuánto cuesta en
-     tiempo o dinero, en dos semanas o menos) y el resultado que contaría como «sí».
+     tiempo o dinero, en una semana o menos) y el resultado que contaría como «sí».
 
 El expediente lleva hechos con su fuente, sin adjetivos y sin la opinión de Nicolas: los jueces
 no ven la conversación y no deben saber qué respuesta se espera.
@@ -50,7 +51,8 @@ Cada juez recibe la ruta del expediente y su escala. Ninguno edita archivos.
 | Inversionista | agy, con web | INVIERTO / TAL VEZ / NO INVIERTO | Retorno y precios; verifica hechos en la web y cita fuente específica |
 
 Codex y agy se llaman con el delegador (no en cadena; agy y Codex tardan minutos). `$HOME` entre
-comillas dobles se expande igual en Git Bash y en PowerShell, así que sirve en los dos equipos:
+comillas dobles se expande igual en Git Bash y en PowerShell, así que sirve en el PC y en el portátil. En nube
+la ruta es `~/nc-workspace/propios/N-Coterminal/herramientas/delegar.cjs`:
 
 ```
 node "$HOME/Desktop/nc-workspace/propios/N Coterminal/herramientas/delegar.cjs" codex "<tarea>" --de=claude
@@ -78,14 +80,16 @@ Los jueces opinan, el Juez decide. Antes de dictar:
 Escribir `veredicto.md` en la misma carpeta:
 
 1. Tabla `idea | Creyente | Escéptico | Ingeniero | Inversionista | VEREDICTO`. Cada celda de
-   juez lleva su etiqueta y su puntaje (`RESISTE · 7/12`), y el veredicto final va en negrita:
+   juez lleva su etiqueta, su puntaje y cuántos puntos son dato (`RESISTE · 7/12 (2 dato)`),
+   y el veredicto final va en negrita:
    **ADOPTAR / PROBAR / POSTERGAR / DESCARTAR**, con una condición corta si aplica (bloqueos,
    "primero X").
 2. Sección **Correcciones del juez a los jueces**: cada error detectado y qué era lo cierto.
 3. Sección **Desacuerdos tal cual**: dónde no coincidieron los jueces y quién dijo qué. No se
    promedian ni se suavizan: un desacuerdo escondido es justo el riesgo que nadie vuelve a mirar.
 4. Sección **La prueba de esta semana**: una sola, la más barata entre las que propusieron los
-   jueces para la idea que queda en ADOPTAR o PROBAR, con su línea de éxito escrita antes de
+   jueces para las ideas en ADOPTAR o PROBAR (si son varias, la de la idea con más riesgo sin
+   probar; si ninguna queda, «sin prueba: nada pasó»), con su línea de éxito escrita antes de
    hacerla («si de 30 personas que la ven, 3 dejan anticipo, sigue»). El umbral se fija antes
    para que nadie lo mueva después y la idea pase sin merecerlo.
 
@@ -100,7 +104,7 @@ Escribir `veredicto.md` en la misma carpeta:
 ---
 
 Criterios marcados dato/supuesto, «lo que tendría que ser verdad», desacuerdos sin promediar y
-la prueba con su línea de éxito previa: ideas adaptadas (no copiadas) de founder-architect
+la prueba con su línea de éxito previa: ideas adaptadas de founder-architect
 (soyenriquerocha, MIT) — https://github.com/soyenriquerocha/founder-architect
 
 © 2026 Nicolas Cardona Carrillo. Licencia CC BY 4.0:
