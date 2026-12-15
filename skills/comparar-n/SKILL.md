@@ -60,7 +60,8 @@ contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
 5. **Un solo revisor compara** (`revisor`, opus, effort medium; para UI,
    además `verificador-visual` o `auditor-tells` por candidato, cada uno
    servido en su propio puerto y cerrado por su PID). Recibe el contrato, los
-   criterios y las rutas de los paquetes, y devuelve:
+   criterios y las rutas de los paquetes, sin saber qué motor hizo cada uno
+   (solo la letra): así juzga el diff y no la fama del modelo. Devuelve:
    - veredicto PASA / NO PASA por candidato contra el contrato;
    - tabla candidato × criterio con evidencia (archivo:línea o captura);
    - ganador y por qué; qué pieza puntual de un perdedor vale injertar (solo

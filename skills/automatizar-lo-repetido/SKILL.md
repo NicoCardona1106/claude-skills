@@ -29,13 +29,18 @@ Enseña una tabla y para ahí:
 
 ## Paso 3 · Construir lo elegido
 - Una herramienta por tarea, con nombre claro y uso en la primera línea (`# Uso: ...`).
-- Modo seco (`-n` o `--seco`) si toca archivos, red o servidores; nada destructivo sin confirmación.
+- Modo seco (`-n` o `--seco`) si toca archivos, red o servidores; nada destructivo sin confirmación. El original nunca se
+  sobrescribe: la salida va a un archivo o carpeta nueva.
+- Imprime un resumen corto (qué hizo, cuántos elementos, qué falló), no los datos: lo que imprime es lo que Claude vuelve a
+  leer y pagar, así que una herramienta que suelta mil filas pierde el ahorro.
 - Sin secretos en el código ni en la salida. Rutas que sirvan en Windows y en Linux si la tarea corre en los dos.
 - Deja una prueba ejecutable que falle si la herramienta se rompe (regla `pruebas-que-no-prueban`).
 - Lo mecánico y largo se delega a Codex con contrato (skill `orquesta`); el director revisa antes de fusionar.
 
 ## Paso 4 · Dejarlo usable
 - Anota en el `README` o la `GUIA` del repo cómo se usa, y en SEMANA qué tarea dejó de hacerse a mano.
+- Deja una línea en el `CLAUDE.md` del repo: «para X, corre `herramientas/...`; no hace falta leer su código». Sin esa línea
+  la sesión siguiente no sabe que existe y vuelve a hacerlo a mano.
 - Si la herramienta reemplaza un paso de una skill o guía, actualiza esa skill o guía en el mismo cambio.
 
 ---
