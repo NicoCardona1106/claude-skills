@@ -80,7 +80,7 @@ Propón en una tabla y ESPERA aprobación de Nicolas antes de lanzar nada:
   no entra en el reparto automático; se usa interactivo en N-Coterminal, para
   sus agentes, o cuando Nicolas diga «delega a hermes».
 - **Perfil externo `codex`** (OpenAI Codex CLI, verificado 2026-08-23,
-  default gpt-6.1-sol desde 2026-10-07; tabla de modelos más abajo). Desde 2026-09-06 Nicolas PAGA el plan de OpenAI (~81.000 COP/mes): codex
+  default gpt-6.2-sol; tabla de modelos más abajo). Desde 2026-09-06 Nicolas PAGA el plan de OpenAI (~81.000 COP/mes): codex
   ya no es "con moderación" — vale para tercera opinión, revisión cruzada de
   diffs y tareas de código/redacción acotadas; lo masivo de solo-lectura sigue
   yendo a agy (Google AI Pro, ventana enorme). Cómo:
@@ -128,11 +128,11 @@ En el informe final, una columna «a quién fue».
 
 **Hook `reparto-codex.cjs` y la marca `SIN-CODEX` (2026-11-22).** El hook NIEGA lanzar subagentes que construyen (`implementador`, `mantenedor`, `general-purpose`, `portador`) salvo que el prompt lleve `SIN-CODEX: <motivo>`. Motivos válidos: pieza que exige criterio, dinero o seguridad, texto de cliente, Flutter en Windows, redacción o edición de skills y agentes, **Codex sin cuota o caído, y piezas en paralelo (la otra parte ya va a Codex)** (ajuste de Nicolas, 23-nov). «Es más rápido en Claude» o «sobra cuota de Claude» NO son motivo. Lo mecánico con contrato sigue yendo a Codex (solo archivos locales; la investigación con red va a agy).
 
-**Doble revisión de modelos distintos (dinero, seguridad, permisos; idea `santa-loop` de ECC, MIT).** Además del punto fijo 2 de Fable (modelo, antes de construir), el DIFF de esas áreas lo revisan dos modelos distintos y deben PASAR los dos: `revisor` (Claude) y un segundo revisor de otro modelo, Codex `gpt-6-astra` en modo adversarial sobre archivos locales (`/codex:adversarial-review`) o, si ya está en los puntos fijos de esa tarea, Fable de solo lectura. Si uno da NO PASA, vuelve al constructor; el desacuerdo entre los dos lo adjudica el director, nunca se promedia.
+**Doble revisión de modelos distintos (dinero, seguridad, permisos; idea `santa-loop` de ECC, MIT).** Además del punto fijo 2 de Fable (modelo, antes de construir), el DIFF de esas áreas lo revisan dos modelos distintos y deben PASAR los dos: `revisor` (Claude) y un segundo revisor de otro modelo, Codex `gpt-6.3-astra` en modo adversarial sobre archivos locales (`/codex:adversarial-review`) o, si ya está en los puntos fijos de esa tarea, Fable de solo lectura. Si uno da NO PASA, vuelve al constructor; el desacuerdo entre los dos lo adjudica el director, nunca se promedia.
 
 **Nota fechada (2026-11-22):** Codex tiene reinicios de cuota gratis que vencen entre el 30-nov y el 5-dic-2026; esa semana priorizar lotes mecánicos a Codex (sin saltarse worktree ni revisión).
 
-**Plugin oficial de OpenAI `codex@openai-codex` (instalado 2026-09-09, v1.0.6; Codex CLI 0.154.0).** Comandos: `/codex:rescue [--background|--wait] [--resume|--fresh] <contrato>` (Codex ESCRIBE en el repo actual, sin sandbox → usarlo dentro de un worktree, nunca sobre master), `/codex:review [--base rama]`, `/codex:adversarial-review <foco>` (segunda voz de otro modelo para diseños delicados), `/codex:status`, `/codex:result`, `/codex:cancel`, `/codex:transfer` (pasa esta sesión de Claude a un hilo de Codex CLI: `codex resume <id>`). Desde Bash, el mismo motor: `node "$CLAUDE_PLUGIN_ROOT/scripts/codex-companion.mjs" task --write -C <worktree> "<contrato>"` (probado 2026-09-09: tarea de 3 archivos + tests en 1 min 31, aprobada por revisión). Review gate del plugin SIEMPRE apagado (revisa cada turno con Codex y vacía la cuota de ChatGPT). Regla de los dos fallos: si Codex falla dos veces la misma tarea, vuelve a Claude. Modelo por defecto gpt-5.6-sol desde 2026-09-15 (config.toml de Codex; astra vaciaba la cuota en 2 lotes → reservarlo con `--model gpt-6-astra` para diagnósticos y revisión adversaria; gpt-5.4-mini ya no existe en el catálogo); exige CLI ≥ 0.154.
+**Plugin oficial de OpenAI `codex@openai-codex` (instalado 2026-09-09, v1.0.6; Codex CLI 0.154.0).** Comandos: `/codex:rescue [--background|--wait] [--resume|--fresh] <contrato>` (Codex ESCRIBE en el repo actual, sin sandbox → usarlo dentro de un worktree, nunca sobre master), `/codex:review [--base rama]`, `/codex:adversarial-review <foco>` (segunda voz de otro modelo para diseños delicados), `/codex:status`, `/codex:result`, `/codex:cancel`, `/codex:transfer` (pasa esta sesión de Claude a un hilo de Codex CLI: `codex resume <id>`). Desde Bash, el mismo motor: `node "$CLAUDE_PLUGIN_ROOT/scripts/codex-companion.mjs" task --write -C <worktree> "<contrato>"` (probado 2026-09-09: tarea de 3 archivos + tests en 1 min 31, aprobada por revisión). Review gate del plugin SIEMPRE apagado (revisa cada turno con Codex y vacía la cuota de ChatGPT). Regla de los dos fallos: si Codex falla dos veces la misma tarea, vuelve a Claude. Modelo por defecto `gpt-6.2-sol` (`model` en `~/.codex/config.toml`; si dice otro, pasar `--model gpt-6.2-sol`); astra se reserva con `--model gpt-6.3-astra` para diagnósticos y revisión adversaria (tabla de modelos más abajo).
 
 Reglas: (1) el contrato de 4 campos va textual en el prompt sea quien sea;
 (2) agy nunca escribe; codex escribe solo en worktree; (3) lo que devuelven
@@ -141,39 +141,46 @@ fusiona a ciegas; (4) si la tarea necesita las skills de Nicolas, va a Claude.
 Registro: cada delegación externa se anota (qué, a quién, tokens de Claude
 que evitó) para medir el ahorro — pendiente de la lista general.
 
-### Modelos de agy y Codex — el director los elige, sin preguntar (verificado 2026-09-22)
+### Modelos de agy y Codex — el director los elige, sin preguntar (verificado 2026-12-15)
 
 Igual que con `opus`/`sonnet`/`haiku`, cada delegación externa lleva modelo
 explícito. Regla común: el modelo más barato que cumpla el contrato; subir
 solo cuando falle.
 
-**agy** (`agy models` lista 14; default **Gemini 3.8 Flash**; en modo print
-`agy -p "..." --model <id>` funciona — probado: `gemini-3.8-flash-low`
-respondió en 2,4 s con 0 tokens de pensamiento):
+**agy** (Antigravity CLI ≥ 1.5.31, Google AI Pro; `agy models` da los ids;
+`--model` acepta el id o el nombre visible, p. ej. `"Gemini 4 Hydrogen (Low)"`;
+sin `--model` usa el default de la cuenta, Neon en Pro según la doc; `-p` espera
+sin límite salvo `--print-timeout 240s`, y un turno puede quedarse colgado). Familia Gemini 4: Hydrogen =
+ejecución rápida (adaptado de Carbon, 1M de contexto), Neon = equilibrio
+(512K en Antigravity, ~32 % menos costo por tarea que Carbon), Carbon = el
+más profundo. La cuota de Pro es una sola (ventana de 5 h + tope semanal) y
+Google no publica cuánto gasta cada modelo: «más complejo, más cuota».
 
 | id | para qué |
 |---|---|
-| `gemini-3.8-flash-low` | DEFAULT para talacha: leer/resumir muchos archivos, extracción con `--json-schema`, clasificar, verificar URLs, lotes de imágenes (`--add-dir`) |
-| `gemini-3.8-flash-high` | segunda opinión rápida, resúmenes donde importa el criterio, capturas densas |
-| `gemini-3.1-pro-high` (o `-low`) | opinión seria de OTRO modelo sobre un plan, un diseño o un diff grande; documentos largos con criterio |
-| `gpt-oss-120b-medium` | tercera voz gratis de un modelo abierto; no para código serio |
-| `claude-sonnet-4-6`, `claude-opus-4-6-thinking` | NO usar: son Claude 4.6 vía Google (viejos); gastan la cuota de Google sin ganar nada frente a los subagentes propios |
-| `gemini-3.6-*`, `gemini-3.7-*` | generaciones anteriores; sin motivo para elegirlas |
+| `gemini-4-hydrogen-low` | DEFAULT para talacha: leer/resumir muchos archivos, extracción con `--json-schema`, clasificar, verificar URLs, lotes de imágenes (`--add-dir`) |
+| `gemini-4-hydrogen-high` | segunda opinión rápida, resúmenes donde importa el criterio, capturas densas, video por URL |
+| `gemini-4-neon-medium` (o `-high`) | opinión seria de OTRO modelo sobre un plan, un diseño o un diff grande; documentos largos con criterio |
+| `gemini-4-carbon-high` | solo si Neon se queda corto en un razonamiento largo; es el que más cuota gasta |
+| `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator` (Carbon) | NO para delegar: planificador + ejecutor que edita y corre pruebas, y agy nunca escribe |
+| `gemini-pro-orchestrator-argon` | NO usar: la doc no lo describe (Argon es solo Enterprise) |
+| `claude-opus-5-5-*`, `claude-sonnet-5-5-*` | NO usar: es el mismo Claude de los subagentes, gastando la cuota de Google sin dar otra mirada |
 
-**Codex** (catálogo en `~/.codex/models_cache.json`, CLI 0.161.0, revisado 2026-10-07; default en
-`~/.codex/config.toml` = `gpt-6.1-sol` con effort `medium`; se cambia por
-tarea con `-m <slug>` en `codex exec` o `--model <slug>` en
-`codex-companion.mjs task`; el effort del catálogo por defecto es `low` en
-astra y 6.1-sol, `medium` en 6-sol y luna):
+**Codex** (catálogo vivo: `codex debug models` — el `models_cache.json` puede
+estar semanas atrasado; CLI ≥ 0.177; default en `~/.codex/config.toml`; se
+cambia por tarea con `-m <slug>` en `codex exec` o `--model <slug>` en
+`codex-companion.mjs task`). Cuota Plus por ventana de 5 h según OpenAI, entre
+paréntesis. El modo Fast gasta 2-2,5x la cuota: no usarlo.
 
 | slug | para qué |
 |---|---|
-| `gpt-6-luna` | rápido y barato (Plus: ~350-3.000 mensajes/5 h): rondas de revisión, tests de una función, refactors mecánicos, redacción corta, talacha como bumps de dependencias |
-| `gpt-6.1-sol` | DEFAULT: lotes de código con contrato (Plus: ~15-160 mensajes/5 h) |
-| `gpt-6-sol` | alternativa si 6.1-sol falla dos veces la misma tarea antes de devolverla a Claude |
-| `gpt-6-astra` | el más capaz; solo revisión adversaria (`/codex:adversarial-review`) y diagnóstico difícil: vacía la cuota en 2 lotes |
-| `gpt-5.6-sol/terra/luna` | generación anterior, aún en el catálogo; solo si un modelo 6.x regresa |
-| `gpt-5.5` | oculto; sale de Codex con ChatGPT el 2026-10-14: no usar |
+| `gpt-6-luna` | rápido y barato (~350-3.000): rondas de revisión, tests de una función, refactors mecánicos, resúmenes y extracción en volumen, talacha como bumps de dependencias |
+| `gpt-6.1-terra` | redacción clara, leer capturas o gráficas, uso de computador; mitad de costo por token que Sol (~35-285) |
+| `gpt-6.2-sol` | DEFAULT: lotes de código con contrato; mismo costo por token que 6.1-sol y más tareas por plan (~17-180) |
+| `gpt-6.1-sol` | alternativa si 6.2-sol falla dos veces la misma tarea antes de devolverla a Claude |
+| `gpt-6.3-astra` | el más capaz; solo revisión adversaria (`/codex:adversarial-review`) y diagnóstico difícil; 4x el costo por token de Sol (~18-150). Effort `persistent` NO: gasta muchísimo más |
+| `gpt-6.2-astra`, `gpt-6-astra`, `gpt-6-sol` | generaciones anteriores: rinden menos con la misma o más cuota (6-astra ~5-45) |
+| `gpt-5.6-*` | legacy; sol y terra ya están ocultos y se redirigen a 6.2-sol / 6.1-terra: no usar |
 | `gpt-reserve`, `codex-auto-review` | ocultos/internos; no elegir |
 
 Desde N-Coterminal: `node herramientas/delegar.cjs <agy|codex> "tarea"

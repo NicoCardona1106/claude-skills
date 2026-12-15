@@ -24,7 +24,7 @@ costo estimado («2 implementadores ≈ 2 tareas de Codex + una revisión
 opus»). Si duda, se hace con uno.
 
 **Diversidad sobre repetición:** mezclar motores rinde más que el mismo
-modelo dos veces. Combinaciones típicas: Codex `gpt-6.1-sol` + subagente
+modelo dos veces. Combinaciones típicas: Codex `gpt-6.2-sol` + subagente
 Claude (sonnet u opus según el criterio que pida); para UI, dos
 `disenador-landing` con el mismo contrato. Si son del mismo modelo, el
 contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
