@@ -1,6 +1,6 @@
 ---
 name: auditoria-prompts
-description: Audita las instrucciones que Claude carga (CLAUDE.md, skills, agentes, hooks que inyectan texto) contra los nueve patrones que hacen trabajar peor a los modelos actuales, apoyándose en /doctor prompt-audit, /skill-doctor y /status. Propone una tabla seguro / modelo viejo / dudoso y solo aplica lo que Nicolas apruebe, en una rama. Usar cuando Nicolas diga 'audita los prompts', 'limpia las skills', 'auditoría de prompts', '/auditoria-prompts', al cambiar de modelo por defecto, o cuando el error de autocompactación culpe al CLAUDE.md.
+description: Audita las instrucciones que Claude carga (CLAUDE.md, skills, agentes, hooks que inyectan texto) contra los nueve patrones que hacen trabajar peor a los modelos actuales, apoyándose en /doctor prompt-audit, /skill-doctor y /status. Propone una tabla seguro / modelo viejo / dudoso y solo aplica lo que Nicolas apruebe, en una rama. Usar cuando Nicolas diga 'audita los prompts', 'limpia las skills', 'auditoría de prompts', '/auditoria-prompts', o cuando el error de autocompactación culpe al CLAUDE.md.
 ---
 
 # Auditoría de prompts
@@ -27,15 +27,15 @@ porqué y cuándo aplica, sin perder ninguna aprobación ni ningún paso cuyo or
 
 | Patrón | Señal en el texto | Reescritura |
 |---|---|---|
-| 1. Ritual de verificación | «vuelve a abrir y confirma», «revisa dos veces» | criterio de terminado: «terminaste cuando las pruebas pasan y el build sale limpio» |
+| 1. Ritual de verificación | «vuelve a abrir y confirma», «revisa dos veces» | criterio de terminado: «listo cuando `npm test` sale en verde y `git status` queda limpio» |
 | 2. Revisión en cada paso | revisor después de cada llamada o etapa | una revisión de la obra terminada contra criterios claros |
 | 3. Andamio de razonamiento | «piensa paso a paso en `<brainstorm>`» | quitarlo; si sale superficial, subir `/effort` |
 | 4. Proceso fijo | pasos para todos los casos sin que el orden importe | la meta y el criterio; «iguala el estilo del código que lo rodea» |
 | 5. Herramienta estrecha | «usa solo X con estos campos» para coordinar | herramientas generales (terminal, git, una tabla) y qué debe quedar coordinado |
-| 6. Delegación obligatoria | «siempre delega a…» | el especialista se ofrece: «está disponible; úsalo cuando la búsqueda sea larga y no necesites el detalle aquí» |
+| 6. Delegación obligatoria | «siempre delega a…» | el especialista se ofrece: «`revisor` sirve para diffs grandes o que tocan seguridad; llámalo si el cambio lo amerita» |
 | 7. Presupuesto de tokens chico | «tienes N tokens, sé breve» con N de más corto | el límite real, y qué paradas evitar |
-| 8. Sin noción del tiempo | «hazlo rápido» | el tiempo disponible: «tienes 30 min; a los 25 todo listo para revisar» |
-| 9. Refuerzos | IMPORTANTE, NUNCA, MAYÚSCULAS | la consecuencia que justifica la regla: «confirma antes de tocar producción: no tiene regreso» |
+| 8. Sin noción del tiempo | «hazlo rápido» | el tiempo disponible: «queda una hora antes de que Nicolas se desconecte; el informe debe estar escrito diez minutos antes» |
+| 9. Refuerzos | IMPORTANTE, NUNCA, MAYÚSCULAS | la consecuencia que justifica la regla: «pregunta antes de un `DROP` en la base de un cliente: ese dato no se recupera» |
 
 Además, lo propio de este repo: fechas o historia dentro de una regla (va en el commit, no en la regla), rutas de
 otro equipo, reglas repetidas en dos skills que se desincronizan, y texto que Claude podría deducir del código.
