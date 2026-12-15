@@ -132,7 +132,7 @@ En el informe final, una columna «a quién fue».
 
 **Nota fechada (2026-11-22):** Codex tiene reinicios de cuota gratis que vencen entre el 30-nov y el 5-dic-2026; esa semana priorizar lotes mecánicos a Codex (sin saltarse worktree ni revisión).
 
-**Plugin oficial de OpenAI `codex@openai-codex` (instalado 2026-09-09, v1.0.6; Codex CLI 0.154.0).** Comandos: `/codex:rescue [--background|--wait] [--resume|--fresh] <contrato>` (Codex ESCRIBE en el repo actual, sin sandbox → usarlo dentro de un worktree, nunca sobre master), `/codex:review [--base rama]`, `/codex:adversarial-review <foco>` (segunda voz de otro modelo para diseños delicados), `/codex:status`, `/codex:result`, `/codex:cancel`, `/codex:transfer` (pasa esta sesión de Claude a un hilo de Codex CLI: `codex resume <id>`). Desde Bash, el mismo motor: `node "$CLAUDE_PLUGIN_ROOT/scripts/codex-companion.mjs" task --write -C <worktree> "<contrato>"` (probado 2026-09-09: tarea de 3 archivos + tests en 1 min 31, aprobada por revisión). Review gate del plugin SIEMPRE apagado (revisa cada turno con Codex y vacía la cuota de ChatGPT). Regla de los dos fallos: si Codex falla dos veces la misma tarea, vuelve a Claude. Modelo por defecto `gpt-6.2-sol` (`model` en `~/.codex/config.toml`; si dice otro, pasar `--model gpt-6.2-sol`); astra se reserva con `--model gpt-6.3-astra` para diagnósticos y revisión adversaria (tabla de modelos más abajo).
+**Plugin oficial de OpenAI `codex@openai-codex` (instalado 2026-09-09, v1.0.6; Codex CLI ≥ 0.177).** Comandos: `/codex:rescue [--background|--wait] [--resume|--fresh] <contrato>` (Codex ESCRIBE en el repo actual, sin sandbox → usarlo dentro de un worktree, nunca sobre master), `/codex:review [--base rama]`, `/codex:adversarial-review <foco>` (segunda voz de otro modelo para diseños delicados), `/codex:status`, `/codex:result`, `/codex:cancel`, `/codex:transfer` (pasa esta sesión de Claude a un hilo de Codex CLI: `codex resume <id>`). Desde Bash, el mismo motor: `node "$CLAUDE_PLUGIN_ROOT/scripts/codex-companion.mjs" task --write -C <worktree> "<contrato>"` (probado 2026-09-09: tarea de 3 archivos + tests en 1 min 31, aprobada por revisión). Review gate del plugin SIEMPRE apagado (revisa cada turno con Codex y vacía la cuota de ChatGPT). Regla de los dos fallos: si Codex falla dos veces la misma tarea, vuelve a Claude. Modelo por defecto `gpt-6.2-sol` (`model` en `~/.codex/config.toml`; si dice otro, pasar `--model gpt-6.2-sol`); astra se reserva con `--model gpt-6.3-astra` para diagnósticos y revisión adversaria (tabla de modelos más abajo).
 
 Reglas: (1) el contrato de 4 campos va textual en el prompt sea quien sea;
 (2) agy nunca escribe; codex escribe solo en worktree; (3) lo que devuelven
@@ -167,7 +167,7 @@ Google no publica cuánto gasta cada modelo: «más complejo, más cuota».
 | `claude-opus-5-5-*`, `claude-sonnet-5-5-*` | NO usar: es el mismo Claude de los subagentes, gastando la cuota de Google sin dar otra mirada |
 
 **Codex** (catálogo vivo: `codex debug models` — el `models_cache.json` puede
-estar semanas atrasado; CLI ≥ 0.177; default en `~/.codex/config.toml`; se
+estar semanas atrasado; CLI ≥ 0.177; default en `~/.codex/config.toml`, con `model_reasoning_effort = "medium"` (el catálogo trae `low`); se
 cambia por tarea con `-m <slug>` en `codex exec` o `--model <slug>` en
 `codex-companion.mjs task`). Cuota Plus por ventana de 5 h según OpenAI, entre
 paréntesis. El modo Fast gasta 2-2,5x la cuota: no usarlo.
