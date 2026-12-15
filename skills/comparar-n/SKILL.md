@@ -39,7 +39,7 @@ contrato puede pedir a cada uno una dirección distinta, dicho en el informe.
 2. **Worktrees en `temporales/`** (regla del CLAUDE.md de nc-workspace), uno
    por implementador, sufijo de letra en el bloque:
    ```bash
-   WS="C:/Users/NICO-C/Desktop/nc-workspace"
+   WS="$HOME/Desktop/nc-workspace"; [ -d "$WS" ] || WS="$HOME/nc-workspace"   # en nube no está en el Escritorio
    BASE=$(git -C <repo> rev-parse HEAD)
    node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-a comparar/<bloque>-a --base=$BASE
    node "$WS/herramientas/git/nuevo-worktree.cjs" <repo> <bloque>-b comparar/<bloque>-b --base=$BASE

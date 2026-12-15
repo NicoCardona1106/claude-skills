@@ -33,7 +33,7 @@ una vez. Lo corre el director, nunca un agente `portador`: el banco
 (`references/landings/landings/`) es zona prohibida para ellos.
 
 ```
-cd "C:\Users\NICO-C\.claude\skills\nc-design\references\landings\landings" && node convertir.mjs
+cd "$HOME/.claude/skills/nc-design/references/landings/landings" && node convertir.mjs
 ```
 
 Qué hace `convertir.mjs` (leído completo): extrae `<helmet>` + `<script

@@ -98,14 +98,14 @@ Límites verificados contra `@playwright/mcp` 0.0.80 instalado:
 ## Con script propio
 
 Playwright no está instalado globalmente — vive en la caché de npx en
-`C:\Users\NICO-C\AppData\Local\npm-cache\_npx\86170c4cd1c5da32\node_modules`
-(verifica con `ls` que existe; si hay varios hashes, cualquiera con
+`$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules`
+(verifica con `ls` que existe; en otro equipo el hash puede cambiar y, si hay varios, cualquiera con
 `node_modules/playwright` sirve). Los binarios de Chromium no están
 descargados, así que se lanza con `channel: 'chrome'` (usa el Chrome
 instalado). Se ejecuta con:
 
 ```
-NODE_PATH="C:\Users\NICO-C\AppData\Local\npm-cache\_npx\86170c4cd1c5da32\node_modules" node verificar.cjs http://localhost:8080 1440,390 capturas-visual
+NODE_PATH="$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules" node verificar.cjs http://localhost:8080 1440,390 capturas-visual
 ```
 
 Script completo (`verificar.cjs`):

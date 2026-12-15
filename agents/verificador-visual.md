@@ -44,8 +44,8 @@ Reglas:
    - Las capturas caen en el cwd de la sesión salvo `--output-dir`.
    Cuando el MCP no alcanza, cae al script `.cjs` de la skill: playwright
    vive en la caché de npx
-   (`C:\Users\NICO-C\AppData\Local\npm-cache\_npx\86170c4cd1c5da32\node_modules`;
-   si no existe, `ls ~/AppData/Local/npm-cache/_npx/*/node_modules/playwright`
+   (`$(npm config get cache)/_npx/86170c4cd1c5da32/node_modules`;
+   si no existe, `ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright`
    y usa cualquiera que aparezca), se corre con
    `NODE_PATH=<esa ruta> node verificar.cjs <url> 1440,390 <carpeta>`, se
    lanza con `chromium.launch({ channel: 'chrome' })` porque los binarios de
