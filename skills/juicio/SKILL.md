@@ -23,8 +23,20 @@ Crear `$HOME/Desktop/nc-workspace/temporales/juicio-<tema>/expediente.md` con:
 2. **Lo que Nicolas YA tiene**: el índice de memoria (`MEMORY.md`, que llega cargado al iniciar
    la sesión) y las notas de nc-memoria de los proyectos que toquen las ideas. Incluir estado
    real, no supuesto.
-3. **Formato de respuesta** de cada juez: por idea, veredicto de su escala + 2-4 líneas con
-   números cuando haya; sin relleno; si duplica algo existente, decirlo.
+3. **Formato de respuesta** de cada juez, por idea:
+   - Veredicto de su escala + 2-4 líneas con números cuando haya; sin relleno; si duplica algo
+     existente, decirlo.
+   - **Criterios con puntaje:** 3-5 criterios de su propio enfoque, cada uno de 0 a 3 (0 = nada
+     lo sostiene o hay evidencia en contra, 1 = solo un supuesto, 2 = hay indicios, 3 = un dato
+     verificable), marcado `dato` o `supuesto` y con una línea de porqué. Un criterio `supuesto`
+     no pasa de 2. Así queda separado lo que se sabe de lo que se cree, y el Juez sabe qué
+     verificar.
+   - **Lo que tendría que ser verdad:** 3 cosas que tendrían que cumplirse para que la idea
+     funcione. Cada una con la prueba más barata para saberlo (qué se hace y cuánto cuesta en
+     tiempo o dinero, en dos semanas o menos) y el resultado que contaría como «sí».
+
+El expediente lleva hechos con su fuente, sin adjetivos y sin la opinión de Nicolas: los jueces
+no ven la conversación y no deben saber qué respuesta se espera.
 
 ## Paso 2: lanzar los jueces EN PARALELO (un solo mensaje)
 
@@ -65,10 +77,17 @@ Los jueces opinan, el Juez decide. Antes de dictar:
 
 Escribir `veredicto.md` en la misma carpeta:
 
-1. Tabla `idea | Creyente | Escéptico | Ingeniero | Inversionista | VEREDICTO`, con el veredicto
-   final en negrita: **ADOPTAR / PROBAR / POSTERGAR / DESCARTAR** y una condición corta si aplica
-   (bloqueos, "primero X").
+1. Tabla `idea | Creyente | Escéptico | Ingeniero | Inversionista | VEREDICTO`. Cada celda de
+   juez lleva su etiqueta y su puntaje (`RESISTE · 7/12`), y el veredicto final va en negrita:
+   **ADOPTAR / PROBAR / POSTERGAR / DESCARTAR**, con una condición corta si aplica (bloqueos,
+   "primero X").
 2. Sección **Correcciones del juez a los jueces**: cada error detectado y qué era lo cierto.
+3. Sección **Desacuerdos tal cual**: dónde no coincidieron los jueces y quién dijo qué. No se
+   promedian ni se suavizan: un desacuerdo escondido es justo el riesgo que nadie vuelve a mirar.
+4. Sección **La prueba de esta semana**: una sola, la más barata entre las que propusieron los
+   jueces para la idea que queda en ADOPTAR o PROBAR, con su línea de éxito escrita antes de
+   hacerla («si de 30 personas que la ven, 3 dejan anticipo, sigue»). El umbral se fija antes
+   para que nadie lo mueva después y la idea pase sin merecerlo.
 
 ## Paso 5: recordar y convertir en tareas
 
@@ -76,9 +95,13 @@ Escribir `veredicto.md` en la misma carpeta:
   transversal) para que no se vuelva a juzgar lo mismo.
 - Proponer las tareas resultantes (solo ADOPTAR y PROBAR) para `SEMANA.md`. NO escribirlas sin
   permiso de Nicolas.
-- Resumen final corto: la tabla y las tareas propuestas.
+- Resumen final corto: la tabla, la prueba de esta semana y las tareas propuestas.
 
 ---
+
+Criterios marcados dato/supuesto, «lo que tendría que ser verdad», desacuerdos sin promediar y
+la prueba con su línea de éxito previa: ideas adaptadas (no copiadas) de founder-architect
+(soyenriquerocha, MIT) — https://github.com/soyenriquerocha/founder-architect
 
 © 2026 Nicolas Cardona Carrillo. Licencia CC BY 4.0:
 puede usarse y adaptarse conservando este crédito.
