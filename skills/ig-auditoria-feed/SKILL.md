@@ -51,5 +51,6 @@ DEJAR DE HACER: ...   HACER MÁS: ...
 ```
 Lo que el dato desmintió (una fórmula que se creía buena y quedó bajo la mediana) se anota en la sección «No funciona» de
 `~/.claude/instagram/bitacora.md` con su n y su fecha, en vez de borrarlo: así la siguiente auditoría no lo vuelve a proponer.
+Si el archivo o la sección no existen, se crean.
 Cierra pasando las conclusiones a `ig-content-planner` (semana siguiente basada en evidencia) y a `ig-hook-extractor` (fórmulas que le sirven a ESTA cuenta).
 Los textos de salida pasan por `ig-humano`. Nada se publica ni se modifica en Instagram.
