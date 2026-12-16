@@ -62,7 +62,7 @@ test('plan, BOM, respaldos únicos y retirada sin borrar registros ajenos', (t) 
   const quitar = ['--quitar', '--aplicar']
   assert.match(correr(quitar), /hooks: 4 cambio\(s\)$/)
   assert.deepEqual(JSON.parse(leer(archivo).slice(1)), { idioma: 'es', hooks: {
-    SessionStart: [{ hooks: [ajeno] }], PreToolUse: [], PostToolUse: []
+    SessionStart: [{ hooks: [ajeno] }]
   } })
   const base = archivo + '.antes-instalar-hooks'
   const fechas = () => fs.readdirSync(ruta('.claude')).filter((p) => p.startsWith(path.basename(base) + '.'))
@@ -73,6 +73,17 @@ test('plan, BOM, respaldos únicos y retirada sin borrar registros ajenos', (t) 
   correr(quitar)
   assert.equal(fechas().length, 1)
   assert.equal(leer(base), original)
+})
+
+test('--quitar distingue rutas sin comillas con espacios y nombres parecidos', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  const ajeno = { command: 'node C:\\ruta vieja\\mi-bienvenida.cjs' }
+  const propio = { command: 'node C:\\ruta vieja\\bienvenida.cjs' }
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [{ hooks: [ajeno, propio] }] } }))
+  correr(['--quitar', '--aplicar'])
+  assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks, { SessionStart: [{ hooks: [ajeno] }] })
 })
 
 test('la API admite una casa sin settings previos', (t) => {

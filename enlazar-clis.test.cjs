@@ -41,6 +41,18 @@ test('sin skills de Claude sale 2', (t) => {
   assert.match(montar(t).correr([], 2), /No existe.*skills/)
 })
 
+test('--quitar sin skills de Claude retira enlaces rotos y conserva los ajenos', (t) => {
+  const { ruta, correr } = montar(t)
+  const dir = ruta('.codex/skills')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(ruta('otra'))
+  fs.symlinkSync(ruta('.claude/skills/uno'), path.join(dir, 'uno'), 'junction')
+  fs.symlinkSync(ruta('otra'), path.join(dir, 'ajena'), 'junction')
+  correr(['--quitar', '--aplicar'])
+  assert.deepEqual(fs.readdirSync(dir), ['ajena'])
+  assert.equal(fs.readlinkSync(path.join(dir, 'ajena')), ruta('otra'))
+})
+
 test('plan, API de sync, aplicación repetida y retirada selectiva', (t) => {
   const { ruta, foto, correr } = montar(t)
   const dir = ruta('.codex/skills')

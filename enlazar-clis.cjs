@@ -39,12 +39,14 @@ function skillsDePlugins() {
 // En Windows, unlink da EPERM con junctions de carpeta. En Linux, los symlinks requieren unlink.
 function quitarEnlace(p) { return process.platform === 'win32' ? fs.rmdirSync(p) : fs.unlinkSync(p) }
 
+// Para sync.cjs, enlazar() sin --check aplica los cambios. Solo la CLI muestra el plan por defecto.
 function enlazar(soloCheck = process.argv.includes('--check'), quitar = false) {
-  if (!fs.existsSync(CLAUDE)) throw new Error(`No existe la carpeta de skills: ${CLAUDE}`)
+  if (!quitar && !fs.existsSync(CLAUDE)) throw new Error(`No existe la carpeta de skills: ${CLAUDE}`)
   const fecha = new Date().toISOString().slice(0, 10)
   const fuente = skillsDePlugins() // nombre -> carpeta real; las de ~/.claude/skills mandan si se repite el nombre
+  // shortcut: --quitar solo reconoce la ruta actual de cada plugin. Registrar rutas anteriores si se acumulan enlaces viejos.
   const propias = new Set(fuente.values())
-  for (const s of fs.readdirSync(CLAUDE)) if (!SOLO_CLAUDE.has(s) && !s.startsWith('.') && fs.existsSync(path.join(CLAUDE, s, 'SKILL.md'))) fuente.set(s, path.join(CLAUDE, s))
+  for (const s of quitar ? [] : fs.readdirSync(CLAUDE)) if (!SOLO_CLAUDE.has(s) && !s.startsWith('.') && fs.existsSync(path.join(CLAUDE, s, 'SKILL.md'))) fuente.set(s, path.join(CLAUDE, s))
   const deseadas = new Set(fuente.keys())
   let cambios = 0
   const hacer = (msg, fn) => { cambios++; console.log((soloCheck ? '[check] ' : '') + msg); if (!soloCheck) fn() }

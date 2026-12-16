@@ -48,7 +48,8 @@ function archivoDelHook(command) {
   const nombre = (p) => path.posix.basename(p.replace(/["']/g, '').replace(/\\/g, '/'))
   const ejecutable = nombre(partes.shift() ?? '')
   if (!/^node(?:\.exe)?$/i.test(ejecutable)) return ejecutable
-  return nombre(partes.find((p) => !p.startsWith('-')) ?? '')
+  const script = nombre(partes.find((p) => !p.startsWith('-')) ?? '')
+  return /\.[cm]?js$/i.test(script) ? script : nombre(partes.join(' '))
 }
 
 function instalarHooks({ casa = process.env.USERPROFILE || process.env.HOME, aplicar = false, quitar = false } = {}) {
@@ -74,6 +75,7 @@ function instalarHooks({ casa = process.env.USERPROFILE || process.env.HOME, apl
         if (g.hooks.length !== antes) { cambios++; console.log(`quita registro de ${h.archivo}`) }
         return g.hooks.length > 0
       })
+      if (quitar && grupos.length && !ajustes.hooks[evento].length) delete ajustes.hooks[evento]
     }
     if (quitar) continue
     const grupos = ajustes.hooks[h.evento]
