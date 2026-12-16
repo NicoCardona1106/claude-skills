@@ -108,9 +108,10 @@ NP=$(dirname "$(ls -d "$(npm config get cache)"/_npx/*/node_modules/playwright |
 [ -d "$NP/playwright" ] || echo "sin playwright en la caché de npx: corre npx playwright una vez"
 NODE_PATH="$NP" node verificar.cjs http://localhost:8080 1440,390 capturas-visual
 ```
-Este bloque es para Git Bash. En PowerShell (sin probar):
+Este bloque es para Git Bash. En PowerShell 5.1 (probado el 16-dic):
 ```powershell
-$env:NODE_PATH = Split-Path (Get-Item "$(npm config get cache)\_npx\*\node_modules\playwright" | Select-Object -First 1).FullName
+$pw = Get-Item "$(npm config get cache)\_npx\*\node_modules\playwright" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $pw) { Write-Warning "sin playwright en la caché de npx: corre npx playwright una vez" } else { $env:NODE_PATH = Split-Path $pw.FullName }
 node verificar.cjs …
 ```
 
