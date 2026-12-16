@@ -5,7 +5,7 @@ guía de prompting de Opus 5.5), CHANGELOG de Claude Code 2.1.280, VentureBeat,
 TechCrunch y el hilo de Hacker News del lanzamiento.
 
 - **Qué es:** sucesor de Opus 5 en la línea Opus. API `claude-opus-5-5`,
-  $4/$20 por MTok (Opus 5: $5/$25; Fable 5.1: $10/$50), cache read $0.20,
+  $4/$20 por MTok (Opus 5: $5/$25; Fable 5.2: $8/$40, vigente 2026-12), cache read $0.20,
   1M de contexto, 128K de salida, corte de conocimiento junio 2026. Más de
   30 % más rápido que Opus 5 y termina la misma tarea con menos tokens
   (Anthropic: ~40 % menos costo por tarea típica).
@@ -13,8 +13,8 @@ TechCrunch y el hilo de Hacker News del lanzamiento.
   en Pro y Team; los perfiles de `~/.claude/agents/` con `model: opus` ya lo
   usan solos. Un `/effort` guardado antes NO se le aplica: arranca en `medium`
   hasta que tenga su propia entrada. Director: la sesión principal (Opus 5.5 o
-  Fable); Fable 5.1 como subagente solo en los casos de la tabla de reparto.
-- **Benchmarks (Anthropic):** gana a Fable 5.1 en código agéntico
+  Fable); Fable 5.2 como subagente solo en los casos de la tabla de reparto.
+- **Benchmarks (Anthropic, al lanzamiento 2026-09-22; la comparación es contra Fable 5.1 y no está re-medida contra Fable 5.2 [verificar]):** gana a Fable 5.1 en código agéntico
   (Terminal-Bench 4.0 66.4 vs 55.8; FrontierCode 54.4 vs 50.3; CursorBench
   57.8 vs 51.8), trabajo de conocimiento (GDPval-AA 1846 vs 1735 Elo),
   computer use (OSWorld 81.8 vs 80.7) y gráficas (Chartography 89.0 vs 88.4).

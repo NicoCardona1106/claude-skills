@@ -515,7 +515,7 @@ Sin contrato solo se puede opinar, no rechazar.
   talacha de lectura y Neon `medium` para opinar; Codex = `gpt-6-luna` rondas,
   `gpt-6.2-sol` lotes, `gpt-6.3-astra` solo revisión adversaria. Tabla en `orquesta`.
 - **Director (sesión principal: Opus 5.5 o Fable)** → dirigir: arquitectura
-  global, decisiones, contratos, revisión final, síntesis. Fable 5.1 como
+  global, decisiones, contratos, revisión final, síntesis. Fable 5.2 como
   subagente solo para arquitectura, ambigüedad o bugs donde Opus falló (tabla en `orquesta`).
 
 Hay perfiles predefinidos en `~/.claude/agents/` (implementador, mantenedor,
