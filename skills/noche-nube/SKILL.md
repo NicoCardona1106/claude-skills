@@ -23,6 +23,16 @@ Prompt en el scratchpad (`PROMPT-<v>.txt`), uno por frente, sin cruzar archivos 
 - Tareas numeradas y qué NO intentar (lo que necesita el PC o a Nicolas).
 - Reglas fijas:
   - Director con `orquesta`: lo mecánico a Codex o a un implementador, revisor Opus, pruebas que fallen contra lo viejo.
+  - **Codex sí, pero con freno** (16-dic): lo mecánico y de código va a Codex con contrato, en worktree y con revisión
+    antes de fusionar. Claude dirige, decide y revisa. **Una sola tarea de Codex a la vez por sesión, nunca en paralelo,
+    y contratos acotados** (un lote, no «toda la fase»). Antes de cada tarea mira su ventana de 5 h (`rate_limits` en la
+    última sesión de `~/.codex/sessions`). Si pasa del 70 %, la siguiente la hace un implementador. Por qué: el plan es
+    **Plus**. La noche del 16-dic, 6 sesiones con 6-8 tareas de Codex a la vez (`gpt-6.3-astra`, hasta 4-5 M de tokens
+    por tarea) gastaron la ventana de 5 h del 6 % al 95 % en 30 minutos (01:16-01:46), dos veces en la misma noche.
+    Si Codex responde sin cuota, no reintentar: la tarea pasa a un implementador.
+  - **Memoria:** lo pesado (npm ci/test/build, Playwright, Supabase, pruebas de la pila) siempre por
+    `~/nc-workspace/temporales/pesado.sh` con su carril, y como mucho UN subagente o Codex pesado a la vez por sesión.
+    Nunca dejes servidores colgados (mátalos por PID).
   - Nada a master ni despliegues sin OK. Commits sin Co-Authored-By.
   - **Guarda de cuota:** si la semana baja de 8 % o la ventana de 5 h de 15 %, dejar `RETOMAR.md` y parar.
   - **Nunca quedarse quieto esperando** (pedido de Nicolas, 1-dic, tras encontrar 16 ventanas paradas): sin
@@ -36,26 +46,41 @@ Prompt en el scratchpad (`PROMPT-<v>.txt`), uno por frente, sin cruzar archivos 
   - Al terminar, informe `~/nc-workspace/temporales/INFORME-<X>-<fecha>.md` y marca
     `~/nc-workspace/temporales/ENCARGO-TERMINADO-<X>-<fecha>`.
 
-## 3 · Subir y abrir (desde Git Bash del PC/portátil)
+## 3 · Subir y abrir SIEMPRE por la cola (desde Git Bash del PC/portátil)
+**Nunca abras ventanas con `tmux new-window` a mano, ni un frente por ventana a la vez.** El 1-dic y otra vez el 16-dic
+(01:47), 5-6 sesiones sin tope agotaron los 11 GB de nube. El OOM mató tmux, el demonio de nc-memoria, NCT2 y los
+runners, y la noche se perdió sin que nadie lo notara ([[nube-oom-sesiones-paralelas]]). `cola-noche.sh` (en esta
+carpeta) hace esto:
+- abre como mucho **3** sesiones `n-*` a la vez, y solo si hay ≥ 2500 MB disponibles;
+- pone cada Claude en un scope con **tope de 2,5 GB**: si se pasa, muere solo esa sesión;
+- deja los demás frentes en cola, en el orden dado, y abre relevo (`n-<frente>r2`…) o retome si una ventana murió sin
+  marca;
+- vuelve a crear tmux `dia` y el vigía si mueren;
+- corre **fuera de tmux** (`systemd-run`).
 ```bash
-ssh nube "cat > ~/nc-workspace/temporales/PROMPT-<v>.txt" < PROMPT-<v>.txt
-ssh nube 'tmux has-session -t dia 2>/dev/null || tmux new-session -d -s dia -n base -c "$HOME/nc-workspace"; tmux new-window -d -t dia -n <v> -c "$HOME/nc-workspace" "bash -lic '"'"'claude \"\$(cat temporales/PROMPT-<v>.txt)\"'"'"'; exec bash"'
+S=/c/Windows/System32/OpenSSH/ssh.exe   # en el portátil: el ssh de Git Bash no habla con el agente de Windows
+for f in PROMPT-n-*.txt; do $S nube "cat > ~/nc-workspace/temporales/$f" < "$f"; done   # un PROMPT-n-<frente>.txt por frente
+for s in cola-noche.sh vigia-noche.sh; do $S nube "cat > ~/nc-workspace/temporales/$s && chmod +x ~/nc-workspace/temporales/$s" < ~/.claude/skills/noche-nube/$s; done
+$S nube 'systemd-run --user --unit=cola-noche-<AAAA-MM-DD> -p MemoryMax=200M bash ~/nc-workspace/temporales/cola-noche.sh <AAAA-MM-DD> "<frente1> <frente2> …"'
 ```
-- Antes de abrir, mira si ya hay ventanas vivas del mismo frente con `tmux list-windows -t dia`. No dupliques agentes
-  sobre un mismo worktree (ver [[sesion-caida-buscar-tmux]]).
-- `claude` solo está en el PATH con `bash -lic`.
+- Antes, mira `systemctl --user is-active cola-noche-<fecha>`: si ya hay una cola esa noche, **no abras otra**.
+  Para sumar un frente, sube su PROMPT y abre otra cola solo con él; el tope de 3 lo comparten.
+- Mira también `tmux list-windows -t dia` y no dupliques agentes sobre un mismo worktree ([[sesion-caida-buscar-tmux]]).
+- Ajustes por entorno: `MAX=3 MIN_MB=2500 TOPE=2500M RONDAS=6 CORTE=0830` (sin relevos nuevos) `HASTA=1000` (fin).
+  Subir `MAX` solo si `free -m` lo aguanta, nunca por encima de 4.
+- Registro en `temporales/cola-<fecha>.log` («abrí …», «solo N MB disponibles: espero»).
 
-**Vigía (siempre, tras abrir las ventanas):** sube `vigia-noche.sh` (en la carpeta de esta skill) y ábrelo:
-```bash
-ssh nube "cat > ~/nc-workspace/temporales/vigia-noche.sh && chmod +x ~/nc-workspace/temporales/vigia-noche.sh" < ~/.claude/skills/noche-nube/vigia-noche.sh
-ssh nube 'tmux new-window -d -t dia -n n-vigia -c "$HOME/nc-workspace" "bash ~/nc-workspace/temporales/vigia-noche.sh <AAAA-MM-DD>; exec bash"'
-```
-Cada 20 min empuja con un mensaje a toda ventana `n-*` sin su marca que lleve dos rondas con la pantalla igual y sin
-«esc to interrupt»; sale solo cuando todas tienen marca. Registro en `temporales/vigia-noche-<fecha>.log`.
+El **vigía** lo abre la cola. Cada 20 min empuja con un mensaje a toda ventana `n-*` sin su marca que lleve dos rondas
+con la pantalla igual y sin «esc to interrupt», y cierra las que ya tienen marca. Registro en
+`temporales/vigia-noche-<fecha>.log`.
 
 ## 4 · Verificar y avisar
 - A los ~40 s (en segundo plano, nunca `sleep` encadenado), `ssh nube "tmux capture-pane -p -t dia:<v> | tail -8"`.
-  La ventana debe mostrar «esc to interrupt» o un worktree nuevo en la statusline.
+  La ventana debe mostrar «esc to interrupt» o un worktree nuevo en la statusline. Comprueba además el scope con
+  `systemctl --user list-units --type=scope | grep run-`, y que `free -m` deje ≥ 2 GB disponibles.
+- Si al revisar nube no hay servidor de tmux, o los servicios reiniciaron, busca primero el OOM:
+  `journalctl --since <hora> -p warning | grep -i oom`. Después mira que `nct2`, `nc-memoria-demonio` y los runners
+  estén `active`.
 - Para mandarle un mensaje a una ventana viva: `tmux send-keys -t dia:<v> -l "texto"`, `sleep 2` y después
   `tmux send-keys -t dia:<v> Enter`. Con un solo send-keys, el Enter se pierde.
 - En el bloque final, dile a Nicolas:
