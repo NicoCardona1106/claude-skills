@@ -30,6 +30,11 @@ Prompt en el scratchpad (`PROMPT-<v>.txt`), uno por frente, sin cruzar archivos 
     **Plus**. La noche del 16-dic, 6 sesiones con 6-8 tareas de Codex a la vez (`gpt-6.3-astra`, hasta 4-5 M de tokens
     por tarea) gastaron la ventana de 5 h del 6 % al 95 % en 30 minutos (01:16-01:46), dos veces en la misma noche.
     Si Codex responde sin cuota, no reintentar: la tarea pasa a un implementador.
+  - **Modelo de Codex: `gpt-6.2-sol` por defecto**, para los lotes de código. Es el Sol más nuevo: no existe 6.3-sol, y
+    la generación 6.3 solo trae Astra (lista del plan, 16-dic). **`gpt-6.3-astra` solo para lo complicado**, con
+    `--model` explícito: revisión adversaria y diagnóstico difícil. Gasta unas 4 veces más por token. Antes de abrir la
+    cola, comprueba que `~/.codex/config.toml` de nube empiece con `model = "gpt-6.2-sol"`. El 16-dic no tenía esa
+    línea, Codex usó Astra por defecto en todo y eso, sumado al paralelo, vació la cuota.
   - **Memoria:** lo pesado (npm ci/test/build, Playwright, Supabase, pruebas de la pila) siempre por
     `~/nc-workspace/temporales/pesado.sh` con su carril, y como mucho UN subagente o Codex pesado a la vez por sesión.
     Nunca dejes servidores colgados (mátalos por PID).
