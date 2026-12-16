@@ -87,7 +87,7 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
     }
   }
   if (agentesEnlazados) {
-    if (fs.realpathSync(destAgentes) === fs.realpathSync(path.join(repo, 'agents'))) decir(`ok, enlazado: ${destAgentes}`)
+    if (existe(path.join(repo, 'agents')) && fs.realpathSync(destAgentes) === fs.realpathSync(path.join(repo, 'agents'))) decir(`ok, enlazado: ${destAgentes}`)
     else { enlaceAjeno = true; decir(`OJO enlazado a otro clon: ${destAgentes} apunta a ${fs.realpathSync(destAgentes)}`) }
   }
   else for (const a of AGENTES_PROPIOS) {
