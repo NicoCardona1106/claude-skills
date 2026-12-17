@@ -38,8 +38,10 @@ Checklist — cada punto se marca solo si se verificó, no por darlo por hecho:
 El equipo se pone como el PC con `nc-equipo` (nc-herramientas, `equipo/nc-equipo.cjs`): un solo comando dice qué
 falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
 
-1. Clonar `nc-workspace` con `herramientas/claude-skills` y `herramientas/nc-herramientas` (requisitos: Node 24, Git,
-   gh y Python, del kit winget del equipo).
+1. Clonar `nc-workspace` con `herramientas/claude-skills`, `herramientas/nc-herramientas` y `propios/N Coterminal`
+   (dueño de los hooks y el arranque de Milo, la barra de Codex y el hook de NCT2). Requisitos: Node 24, Git, gh y
+   Python, del kit winget del equipo. Para `milo-arranque`, construir Milo antes (`node construir.ts` en
+   `milo/escritorio`); sin el `.exe`, el doctor lo marca «falta» con ese mismo comando.
 2. `node herramientas\nc-herramientas\equipo\nc-equipo.cjs doctor --perfil portatil` → lista de piezas con ✔ / ! / ✘
    y, en cada una que falta, el comando exacto que la arregla.
    Si el workspace no está en `~/nc-workspace`, poner antes `NC_WORKSPACE` (y `NC_COTERMINAL` si el clon de
