@@ -79,6 +79,22 @@ El **vigía** lo abre la cola. Cada 20 min empuja con un mensaje a toda ventana 
 con la pantalla igual y sin «esc to interrupt», y cierra las que ya tienen marca. Registro en
 `temporales/vigia-noche-<fecha>.log`.
 
+## 3b · Sesiones en el PC (Windows) cuando Nicolas lo deja prendido
+Primer uso: 16→17-dic. Va en el PC lo que necesita Windows (Milo, Señalar, la Isla, medir en el equipo real) o cuando
+nube no tiene memoria libre. Es menos aislado que nube: las sesiones corren con el usuario de Nicolas (sus archivos, su
+`gh`). Díselo antes de abrirlas y nunca más de 4.
+1. Carpeta de la noche `temporales/noche-pc-<fecha>/` con: `PROMPT-n-<frente>.txt` por frente, `REGLAS-PC.txt` (las
+   reglas fijas de la sección 2 adaptadas: rutas `C:/…` absolutas, worktrees en `temporales\`, núcleo/apps de prueba
+   aparte y cierre por PID, sin tocar el NCT2/Milo que Nicolas usa) y `deny-env.json` con las reglas `.env` del
+   `settings.json` del PC pasadas a deny:
+   `node -e 'const d=require(process.env.USERPROFILE+"/.claude/settings.json");require("fs").writeFileSync("deny-env.json",JSON.stringify({permissions:{deny:(d.permissions.ask||[]).filter(r=>r.includes(".env"))}}))'`
+2. Arrancar la cola en su pestaña (abre una pestaña por frente, de a una por minuto, y los relevos con marca):
+   `MSYS_NO_PATHCONV=1 wt.exe -w noche new-tab --title cola-pc 'C:\Program Files\Git\bin\bash.exe' -l <skill>/pc/cola-pc.sh <carpeta C:/…> <fecha> "<frentes>"`
+3. Verificar a los ~60 s: `cola-pc.log` dice «abrí n-…» sin «cerró» enseguida, `err-n-*.log` vacíos y aparece el
+   worktree de cada frente. Si una sesión «cerró (salida 0)» al instante, mira su `err-*.log`.
+4. Las pestañas que quedan solo con la línea de comandos son intentos que fallaron: se cierran con la X; nunca cierres
+   una pestaña sin saber cuál es (mata la sesión viva).
+
 ## 4 · Verificar y avisar
 - A los ~40 s (en segundo plano, nunca `sleep` encadenado), `ssh nube "tmux capture-pane -p -t dia:<v> | tail -8"`.
   La ventana debe mostrar «esc to interrupt» o un worktree nuevo en la statusline. Comprueba además el scope con

@@ -14,7 +14,7 @@ CORTE=$((10#${CORTE:-0830})); HASTA=$((10#${HASTA:-1000}))
 T=$HOME/nc-workspace/temporales; LOG=$T/cola-$F.log
 cd "$HOME/nc-workspace" || exit 1
 log(){ echo "$(date +%H:%M) $*" >> "$LOG"; }
-vivas(){ tmux list-windows -t dia -F '#W' 2>/dev/null | grep '^n-' | grep -v '^n-vigia'; }
+vivas(){ tmux list-windows -t dia -F "#W" 2>/dev/null | grep "^n-" | grep -v "^n-vigia" | while read -r v; do [ -e "$T/ENCARGO-TERMINADO-$v-$F" ] || echo "$v"; done; }  # las que ya dejaron marca no ocupan puesto (16-dic: una ventana terminada y quieta bloqueó la cola)
 viva(){ vivas | grep -qx "$1"; }
 marca(){ [ -e "$T/ENCARGO-TERMINADO-$1-$F" ]; }
 abierta(){ grep -q " abrí $1\$" "$LOG" 2>/dev/null; }
