@@ -42,16 +42,17 @@ falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
    gh y Python, del kit winget del equipo).
 2. `node herramientas\nc-herramientas\equipo\nc-equipo.cjs doctor --perfil portatil` → lista de piezas con ✔ / ! / ✘
    y, en cada una que falta, el comando exacto que la arregla.
-3. `nc-equipo.cjs plan` → corre el plan de cada dueño sin escribir nada. Leerlo.
-4. `nc-equipo.cjs aplicar --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en orden, y vuelve a
+   Si el workspace no está en `~/nc-workspace`, poner antes `NC_WORKSPACE` (y `NC_COTERMINAL` si el clon de
+   N-Coterminal no está en `propios/N Coterminal` ni en `propios/N-Coterminal`).
+3. `nc-equipo.cjs plan --perfil portatil` → corre el plan de cada dueño sin escribir nada. Leerlo.
+4. `nc-equipo.cjs aplicar --perfil portatil --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en orden, y vuelve a
    revisar cada pieza. Las skills bajan del repo a `~/.claude` con `claude-skills/instalar.cjs` (las podadas no reviven);
    **no** correr `sync.cjs` antes: va al revés (de `~/.claude` al repo) y revertiría lo bajado.
+   Siempre con `--perfil portatil` hasta que exista `nc-memoria/.nc-equipo`: sin él, nc-equipo toma «pc» en Windows y
+   registraría el portátil en nc-memoria como el PC.
 5. `nc-equipo.cjs llevar` → lo que no viaja por git (token de Milo, `.nc-toque`, datos de N-Coterminal v0.2). Cada
    cosa que se traiga a mano va a `RETORNO.md`. La llave SSH no se lleva: se crea una nueva en el portátil.
 6. Lo que nc-equipo aún no cubre:
-   - MCP `playwright` en Codex y agy (G4 de la propuesta): `cmd /c npx -y @playwright/mcp@latest` (agy sin el `--`
-     inicial). Si se escribe desde **Git Bash**, el `/c` se vuelve `C:/`: revisar `config.toml` y `mcp_config.json`
-     después y corregirlo a mano.
    - `AGENTS.md` (Codex) y `GEMINI.md` (Antigravity) del proyecto, copiados del resumen de `nicolas-mode` (< 3 KB;
      `GEMINI.md` tiene tope de 12.000 caracteres).
 
