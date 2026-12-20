@@ -1,11 +1,19 @@
 ---
 name: modo-ahorro
-description: "Modo de trabajo con contexto/plan de Claude limitado (viajes, poco plan restante). Usar cuando Nicolas diga 'modo ahorro', 'tengo poco plan', 'queda poco contexto' o /modo-ahorro; nicolas-mode lo OFRECE (no lo activa solo) cuando el tee de la statusline muestre five_hour.used_percentage > 70. Estima el gasto de cada tarea antes de empezar, recorta lecturas y verificación de forma visible (❌ anotado, nunca oculta) y cierra la sesión antes de agotar el plan. No aplica a 'poco tiempo' ni a ahorrar dinero: solo al plan y contexto de Claude."
+description: "Modo de trabajo con contexto/plan de Claude limitado (viajes, poco plan restante). Usar cuando Nicolas diga 'modo ahorro', 'tengo poco plan', 'queda poco contexto' o /modo-ahorro; nicolas-mode lo OFRECE (no lo activa solo) cuando el tee de la statusline muestre five_hour.used_percentage > 70. Estima el gasto de cada tarea antes de empezar, ahorra cambiando CÓMO se trabaja (lecturas puntuales, delegar a Codex/agy) y nunca bajando la calidad ni la verificación, y cierra la sesión antes de agotar el plan. No aplica a 'poco tiempo' ni a ahorrar dinero: solo al plan y contexto de Claude."
 ---
 
 # Modo ahorro — trabajar con plan de Claude limitado
 
 Modo temporal sobre nicolas-mode para cuando el plan de Claude es limitado; no lo reemplaza.
+
+**Regla de Nicolas (20-dic-2026): «estar en modo ahorro no significa que perdamos calidad».**
+El ahorro sale de hacer las cosas de otra forma: lecturas puntuales, delegar a Codex, agy o un
+subagente barato, o dejar la tarea para cuando vuelva la cuota. Nunca sale de verificar menos ni de
+responder con menos certeza. Si comprobar algo no cabe en el plan, la comprobación se delega o se
+deja con dueño y fecha («la hace Codex», «mañana a las 5:00, cuando se reinicie la cuota»). Nunca
+se entrega como «no lo voy a comprobar». Un dato sin comprobar se marca así y lleva quién lo
+comprueba y cuándo. Lo que se aplaza es trabajo, no calidad.
 
 ## Cuándo entra y cuándo sale
 
@@ -115,7 +123,7 @@ Cómo evaluarlo, solo si Nicolas lo aprueba:
 
   | Criterio | Estado |
   |----------|--------|
-  | Verificación visual en navegador | ❌ no verificado por modo ahorro (sin captura Playwright para ahorrar contexto) |
+  | Verificación visual en navegador | ⏳ pendiente: la hace el subagente `verificador-visual` / la sesión de mañana (5:00) — no se da por entregado hasta que pase |
 
   Esta es la misma lección de nicolas-mode ("Documentación obligatoria"): los
   ❌ se muestran, nunca se ocultan. La tabla DoD **se entrega siempre**, aunque
@@ -152,7 +160,7 @@ Cerrar ANTES de agotar el plan, en este orden:
 | Umbral (plan 5h usado) | Qué se recorta | Qué se avisa |
 |---|---|---|
 | `used_percentage` > 70% | Capturas de Playwright solo si son imprescindibles (no para chequeos rutinarios); lecturas completas se cambian por `grep`/`sed -n`. | "Plan 5h al [X]% usado, ya en modo ahorro: recortando capturas y lecturas completas." |
-| `used_percentage` > 80% | Se prioriza dejar UNA cosa terminada y verificada por texto (build/lint) sobre avanzar varias a medias; verificación visual se marca ❌ pendiente salvo que Nicolas insista. | "Plan 5h al [X]% usado: voy a cerrar [tarea] y dejar memoria + commit listos antes de seguir." |
+| `used_percentage` > 80% | Se prioriza dejar UNA cosa terminada y verificada sobre avanzar varias a medias. La verificación visual se delega (subagente `verificador-visual` o Codex) o queda ⏳ con dueño y fecha; la tarea no se da por terminada sin ella. | "Plan 5h al [X]% usado: voy a cerrar [tarea] y dejar memoria + commit listos antes de seguir." |
 | `used_percentage` > 90% | Solo cierre: memoria, `/cosecha` si aplica, commit preparado. No se arrancan tareas nuevas. | "Plan 5h al [X]% usado: cerrando sesión — memoria actualizada, commit preparado, pendiente tu autorización." |
 
 © 2026 Nicolas Cardona Carrillo. Licencia CC BY 4.0:
