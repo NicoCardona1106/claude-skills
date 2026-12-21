@@ -502,19 +502,19 @@ Sin contrato solo se puede opinar, no rechazar.
 
 ### Elección de modelo por subagente (decidir solo, sin preguntar)
 
-- **opus** (= Opus 5.5 desde el 2026-09-22, Claude Code ≥ 2.1.280) → decisiones
+- **opus** (= Opus 5.6 desde el 2026-12-21, Claude Code ≥ 2.1.354) → decisiones
   abiertas, criterio, texto que ve un cliente final, arquitectura de un módulo,
   revisión crítica de código, seguridad, debugging difícil, lectura de
   gráficas/capturas densas y auditorías largas de un repo. Effort SIEMPRE
-  explícito: su default es `medium` (≈ `high` de Opus 5). Ficha en `orquesta`.
-- **sonnet** → ejecución acotada que necesita las skills de Nicolas,
+  explícito: su default es `medium`. Ficha en `orquesta`.
+- **sonnet** (= Sonnet 5.6) → ejecución acotada que necesita las skills de Nicolas,
   repetición, errores reproducibles, mantenimiento. Lo mecánico con contrato
   va primero a Codex (tabla de reparto en `orquesta`).
 - **haiku** → búsquedas y lecturas masivas, mecánica trivial, sweeps baratos.
 - **Externos (también los elige Claude):** agy = Gemini 4 Hydrogen `low` para
   talacha de lectura y Neon `medium` para opinar; Codex = `gpt-6-luna` rondas,
   `gpt-6.2-sol` lotes, `gpt-6.3-astra` solo revisión adversaria. Tabla en `orquesta`.
-- **Director (sesión principal: Opus 5.5 o Fable)** → dirigir: arquitectura
+- **Director (sesión principal: Opus 5.6 o Fable)** → dirigir: arquitectura
   global, decisiones, contratos, revisión final, síntesis. Fable 5.2 como
   subagente solo para arquitectura, ambigüedad o bugs donde Opus falló (tabla en `orquesta`).
 

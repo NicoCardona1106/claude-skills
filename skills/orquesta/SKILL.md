@@ -5,9 +5,9 @@ description: "Orquestación multi-agente estilo director para Nicolas: documenta
 
 # /orquesta — El director reparte y revisa
 
-**Regla de Nicolas: el director SIEMPRE es Opus 5.5 o Fable.** Si la sesión corre en Sonnet o Haiku (lo dice la statusline y el hook `modelo-director.cjs` lo recuerda), no dirijas desde ahí: pide `/model opus` (o `/model fable`) antes de la Fase 2; si Nicolas no quiere cambiar, dirige por Workflow con `model: "opus"` en el agente que planifica y revisa, y deja a Sonnet solo ejecutando. Lo acotado y mecánico sigue en Sonnet o va a Codex.
+**Regla de Nicolas: el director SIEMPRE es Opus 5.6 o Fable.** Si la sesión corre en Sonnet o Haiku (lo dice la statusline y el hook `modelo-director.cjs` lo recuerda), no dirijas desde ahí: pide `/model opus` (o `/model fable`) antes de la Fase 2; si Nicolas no quiere cambiar, dirige por Workflow con `model: "opus"` en el agente que planifica y revisa, y deja a Sonnet solo ejecutando. Lo acotado y mecánico sigue en Sonnet o va a Codex.
 
-**Fable como especialista (Nicolas).** La sesión en Opus 5.5 es director válido y rinde más la cuota; Fable 5.2 entra como SUBAGENTE (`model: "fable"`) solo donde el criterio pesa de verdad: arquitectura o diseño de un módulo nuevo, decisiones ambiguas con varias salidas razonables, y bugs complejos en los que Opus ya falló una vez. La revisión de código sigue en `revisor` (opus): Opus 5.5 caza más errores con menos falsos positivos. Delegar todo lo que pase de unas pocas líneas o lecturas; lo trivial (una línea en SEMANA.md, un dato puntual) lo hace el director. Revisar cada entrega contra su contrato: abrir los archivos entregados y la evidencia que cita el informe; el resumen del subagente solo orienta la revisión.
+**Fable como especialista (Nicolas).** La sesión en Opus 5.6 es director válido y rinde más la cuota; Fable 5.2 entra como SUBAGENTE (`model: "fable"`) solo donde el criterio pesa de verdad: arquitectura o diseño de un módulo nuevo, decisiones ambiguas con varias salidas razonables, y bugs complejos en los que Opus ya falló una vez. La revisión de código sigue en `revisor` (opus): Opus 5.5 ya cazaba más errores con menos falsos positivos que Opus 5, y 5.6 comprueba más su trabajo. Delegar todo lo que pase de unas pocas líneas o lecturas; lo trivial (una línea en SEMANA.md, un dato puntual) lo hace el director. Revisar cada entrega contra su contrato: abrir los archivos entregados y la evidencia que cita el informe; el resumen del subagente solo orienta la revisión.
 
 **Puntos fijos de Fable (Nicolas: en dos meses la cuota de Fable quedó en 0 porque «solo donde pesa» nunca se disparaba).** Sin preguntar, cada uno lleva un subagente `model: "fable"` de solo lectura:
 1. **Todo SRS o blueprint antes de mandárselo a Nicolas:** revisión de arquitectura con veredicto, hallazgos y máximo 5 preguntas para él.
@@ -17,7 +17,7 @@ description: "Orquestación multi-agente estilo director para Nicolas: documenta
 
 **Vigilar a Codex y agy (se caen o nunca arrancan):** cada lanzamiento queda con un Monitor `bash herramientas/vigilar-delegado.sh <log> <codex.exe|agy.exe> [min]` (avisa NO ARRANCA, QUIETO o TERMINÓ). Si avisa NO ARRANCA o QUIETO dos veces, se corta y la tarea pasa a la siguiente opción de la tabla. Que se agote el plazo no prueba que el delegado no hizo nada. Antes de pasarle la tarea a otro, correr `git -C <worktree> status --short` y `git -C <worktree> diff --stat`: si hay trabajo a medias, se conserva (se commitea en su rama o se anota en la bitácora) y no se relanza la misma tarea sin cambiar nada. **Dentro de una pty de NCT2** (hay `NCT_*` en el entorno; D-H5, 17-nov) se espera por evento en vez de vigilar procesos: `delegar.cjs <cli> "<tarea>" --de=claude --id=<uuid>` y, en otra llamada, `node nct2/herramientas/esperar-nct.cjs --delegacion <uuid>` (sale 0 ok · 1 fallo · 2 te espera · 3 plazo · 4 no existe · 5 sesión cerrada).
 
-Principio: **no construyas, reparte y revisa.** Tú (Fable u Opus 5.5) eres el director:
+Principio: **no construyas, reparte y revisa.** Tú (Fable u Opus 5.6) eres el director:
 documentas, contratas, repartes, supervisas y revisas. El código y los
 entregables los producen los subagentes. Esta skill ES la autorización explícita
 de Nicolas para usar la herramienta Workflow cuando la escala lo amerite.
@@ -121,9 +121,9 @@ En el informe final, una columna «a quién fue».
 | Arquitectura de un módulo nuevo, decisión ambigua con varias salidas, bug complejo en el que Opus ya falló | **subagente Claude fable** (`model: "fable"`) | el criterio más fino; se paga caro, así que solo aquí (regla 2026-09-26) |
 | Pieza que exige criterio, arquitectura, seguridad, texto que ve un cliente | **subagente Claude opus** | contexto y doctrina de Nicolas |
 | Ejecución con muchas reglas propias (nc-design, nicolas-mode, skills) | **subagente Claude sonnet** | codex y agy no cargan las skills |
-| Revisión final contra contrato | **revisor (opus)** | siempre Claude: es quien conoce el contrato; Opus 5.5 caza más bugs con menos falsos positivos que Opus 5 |
-| Leer gráficas, diagramas o capturas densas (valores, qué conecta una flecha, qué cambió entre dos versiones) | **subagente Claude opus** (5.5) con `effort: low` | en `low` lee mejor que Opus 5 en `max` con ~1/10 de los tokens; lotes masivos de imágenes siguen en agy |
-| Auditoría o migración de un repo entero que dura horas | **subagente Claude opus** (5.5) con checklist en archivo y señal de tiempo | sostiene trabajo autónomo largo mejor que Opus 5 (ficha abajo) |
+| Revisión final contra contrato | **revisor (opus)** | siempre Claude: es quien conoce el contrato (Opus 5.6) |
+| Leer gráficas, diagramas o capturas densas (valores, qué conecta una flecha, qué cambió entre dos versiones) | **subagente Claude opus** (5.6) con `effort: low` | en `low` lee mejor que Opus 5 en `max` con ~1/10 de los tokens; lotes masivos de imágenes siguen en agy |
+| Auditoría o migración de un repo entero que dura horas | **subagente Claude opus** (5.6) con checklist en archivo y señal de tiempo | sostiene trabajo autónomo largo mejor que Opus 5 (ficha abajo) |
 | Hermes | interactivo en N-Coterminal | ~90 s por respuesta, no delegable |
 
 **Hook `reparto-codex.cjs` y la marca `SIN-CODEX` (2026-11-22).** El hook AVISA (desde 2026-12 ya no bloquea: la llamada pasa y el recordatorio de esta tabla llega como contexto adicional) cuando se lanza un subagente que construye (`implementador`, `mantenedor`, `general-purpose`, `portador`) sin `SIN-CODEX: <motivo>` en el prompt; con la marca calla. Motivos válidos: pieza que exige criterio, dinero o seguridad, texto de cliente, Flutter en Windows, redacción o edición de skills y agentes, **Codex sin cuota o caído, y piezas en paralelo (la otra parte ya va a Codex)** (ajuste de Nicolas, 23-nov). «Es más rápido en Claude» o «sobra cuota de Claude» NO son motivo. Lo mecánico con contrato sigue yendo a Codex (solo archivos locales; la investigación con red va a agy).
@@ -164,7 +164,7 @@ Google no publica cuánto gasta cada modelo: «más complejo, más cuota».
 | `gemini-4-carbon-high` | solo si Neon se queda corto en un razonamiento largo; es el que más cuota gasta |
 | `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator` (Carbon) | NO para delegar: planificador + ejecutor que edita y corre pruebas, y agy nunca escribe |
 | `gemini-pro-orchestrator-argon` | NO usar: la doc no lo describe (Argon es solo Enterprise) |
-| `claude-opus-5-5-*`, `claude-sonnet-5-5-*` | NO usar: es el mismo Claude de los subagentes, gastando la cuota de Google sin dar otra mirada |
+| `claude-opus-*`, `claude-sonnet-*` (5.5 o 5.6) | NO usar: es el mismo Claude de los subagentes, gastando la cuota de Google sin dar otra mirada |
 
 **Codex** (catálogo vivo: `codex debug models` — el `models_cache.json` puede
 estar semanas atrasado; CLI ≥ 0.177; default en `~/.codex/config.toml`, con `model_reasoning_effort = "medium"` (el catálogo trae `low`); se
@@ -185,13 +185,13 @@ paréntesis. El modo Fast gasta 2-2,5x la cuota: no usarlo.
 
 Desde N-Coterminal: `node herramientas/delegar.cjs <agy|codex> "tarea"
 --de=claude --modelo=<id>` pasa el modelo (agy `--model`, codex `-m`).
-- Elección de modelo (alias de Claude Code; `opus` = **Opus 5.5** desde el
-  2026-09-22 con Claude Code ≥ 2.1.280): opus = criterio abierto, texto para
+- Elección de modelo (alias de Claude Code; `opus` = **Opus 5.6** y `sonnet` = **Sonnet 5.6** desde el
+  2026-12-21 con Claude Code ≥ 2.1.354; `haiku` = Haiku 5.5): opus = criterio abierto, texto para
   cliente, revisión de código, seguridad, debugging difícil, gráficas y
   capturas densas, auditorías o migraciones largas de un repo; sonnet =
   ejecución acotada, repetición, mantenimiento (default); haiku = búsquedas
   masivas y mecánica trivial; fable = especialista puntual (arquitectura, ambigüedad, bug donde opus falló). Effort SIEMPRE explícito con opus (su default
-  es `medium`). Ficha completa de Opus 5.5 al final de esta skill.
+  es `medium`). Ficha de Opus 5.6 y Sonnet 5.6 al final de esta skill.
 - Por cada tarea, el contrato de 4 campos (ENTREGABLE, FORMATO, ACEPTACIÓN,
   PROHIBIDO) va dentro del prompt del agente, textual. Con código, ACEPTACIÓN
   lleva al menos un comando que sale 0 cuando la tarea está bien y un caso de error o
@@ -366,7 +366,7 @@ veredicto final, hallazgos relevantes, qué quedó pendiente y siguiente paso.
 Propón la memoria en nc-memoria y pon al día la bitácora según nicolas-mode, y prepara el
 commit esperando autorización.
 
-## Opus 5.5 en el reparto
+## Opus 5.6 y Sonnet 5.6 en el reparto
 
 - **Effort explícito** en cada `agent()` o en el frontmatter; bajar el effort
   antes que pedir "piensa menos" por prompt. Perfiles propios:
@@ -375,7 +375,8 @@ commit esperando autorización.
 - **Cuando no basta:** si en `high`/`xhigh` sigue pasando por alto una
   condición, un conflicto entre documentos o no resuelve un bug → `model: fable`
   como subagente puntual. `sonnet` sigue para lo acotado y repetitivo.
-- Benchmarks, precios, cambios de API y contratos de prompting: `ficha-opus-5-5.md`
+- Benchmarks, precios, cambios de API y contratos de prompting: `ficha-opus-5-6.md`;
+  la de 5.5 (`ficha-opus-5-5.md`) sigue valiendo en lo que la nueva no cambia
   (leerla al decidir el reparto con un modelo nuevo).
 
 ---

@@ -60,7 +60,7 @@ en la siguiente sesión.
   Google AI Pro): "delega a agy: lee estos 12 archivos de config y resume
   las rutas que usan env vars". Opiniones baratas (segunda mirada rápida,
   sanity check) también a `agy`.
-- **Gráficas, capturas o diagramas puntuales → subagente `opus` (Opus 5.5)
+- **Gráficas, capturas o diagramas puntuales → subagente `opus` (Opus 5.6)
   con `effort: low`**: lee valores y flechas mejor que Opus 5 en `max` con
   ~1/10 de los tokens y no mete imágenes en el contexto del director. Lotes
   grandes de imágenes siguen en `agy`.
@@ -140,7 +140,7 @@ lee el tee de la statusline en cada mensaje de Nicolas y, según lo que QUEDA de
 | Queda | Qué inyecta | Qué hace Claude |
 |---|---|---|
 | ≤ 20 % (5 h o semana) | aviso | Ofrecer modo ahorro y delegar lo mecánico a Codex (`/codex:rescue` en worktree) o lecturas a agy. Nicolas decide. |
-| ≤ 20 % de Fable (semana) | director alterno | Dirigir desde una sesión `/model opus` (Opus 5.5) y no usar Fable como subagente hasta que se reinicie su cuota; lo que exige criterio sigue en Claude, no pasa a Codex. Mantener un PENDIENTES.md con lo abierto. |
+| ≤ 20 % de Fable (semana) | director alterno | Dirigir desde una sesión `/model opus` (Opus 5.6) y no usar Fable como subagente hasta que se reinicie su cuota; lo que exige criterio sigue en Claude, no pasa a Codex. Mantener un PENDIENTES.md con lo abierto. |
 | ≤ 6 % | puente | NO arrancar trabajo nuevo. Resumir estado en 3 líneas, dejar memoria y commit preparados, y proponer: `/codex:transfer` (seguir esta misma sesión en Codex CLI) o `/codex:rescue --background` con contrato para la tarea concreta, o agy para lecturas. Si Nicolas acepta, ejecutar el traspaso y detenerse. |
 
 Umbrales editables al inicio del hook (`PUENTE`, `AVISO`). El hook nunca bloquea el prompt: solo añade contexto. Sin datos de cuota, calla.
