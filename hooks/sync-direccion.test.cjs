@@ -108,6 +108,8 @@ test('el hook avisa de FETCH_HEAD viejo o ausente y calla si es reciente', (t) =
   const { repo, hook } = preparar(t, v2)
   const fetchHead = path.join(repo, '.git', 'FETCH_HEAD')
   const aviso = /^REFERENCIAS DE ORIGIN SIN FETCH \(haz git fetch .*\): .*herramientas\/claude-skills \(/m
+  // En nube la carpeta de N-Coterminal no lleva espacio.
+  fs.mkdirSync(path.join(repo, '..', '..', 'propios', 'N-Coterminal', '.git'), { recursive: true })
   const ausente = hook()
   assert.equal(ausente.status, 0, ausente.stderr)
   escribir(repo, '.git/FETCH_HEAD', '')
@@ -117,6 +119,7 @@ test('el hook avisa de FETCH_HEAD viejo o ausente y calla si es reciente', (t) =
   assert.equal(r.status, 0, r.stderr)
   assert.match(r.stdout, /^REFERENCIAS DE ORIGIN SIN FETCH .*herramientas\/claude-skills \(1 d\)$/m)
   assert.match(ausente.stdout, aviso)
+  assert.match(ausente.stdout, /propios\/N-Coterminal \(nunca\)/)
   const ahora = new Date()
   fs.utimesSync(fetchHead, ahora, ahora)
   const reciente = hook()
