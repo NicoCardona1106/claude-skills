@@ -23,7 +23,8 @@ log "cola arrancó (MAX=$MAX, MIN_MB=$MIN_MB, TOPE=$TOPE): $FRENTES"
 while :; do
   ahora=$((10#$(date +%H%M)))
   [ $ahora -ge $HASTA ] && [ $ahora -lt $((HASTA + 200)) ] && { log "hora de fin: termino"; exit 0; }
-  tmux has-session -t dia 2>/dev/null || { tmux new-session -d -s dia -n base -c "$HOME/nc-workspace"; log "tmux dia no existía: lo creé"; }
+  # tmux en su propio scope: creado aquí dentro, systemd lo mata con todas las sesiones cuando esta cola termina (22-dic, 15:00).
+  tmux has-session -t dia 2>/dev/null || { systemd-run --user --scope -q tmux new-session -d -s dia -n base -c "$HOME/nc-workspace"; log "tmux dia no existía: lo creé"; }
   tmux list-windows -t dia -F '#W' | grep -q '^n-vigia' || { tmux new-window -d -t dia -n n-vigia -c "$HOME/nc-workspace" "bash $T/vigia-noche.sh $F; exit"; log "abrí el vigía"; }
   # primero los que no han empezado; los relevos, con lo que sobre (22-dic: dos relevos dejaron 4 frentes esperando)
   nuevos=$(for fr in $FRENTES; do abierta "n-$fr" || echo "$fr"; done)
