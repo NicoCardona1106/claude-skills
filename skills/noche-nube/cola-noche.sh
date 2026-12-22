@@ -25,7 +25,9 @@ while :; do
   [ $ahora -ge $HASTA ] && [ $ahora -lt $((HASTA + 200)) ] && { log "hora de fin: termino"; exit 0; }
   tmux has-session -t dia 2>/dev/null || { tmux new-session -d -s dia -n base -c "$HOME/nc-workspace"; log "tmux dia no existía: lo creé"; }
   tmux list-windows -t dia -F '#W' | grep -q '^n-vigia' || { tmux new-window -d -t dia -n n-vigia -c "$HOME/nc-workspace" "bash $T/vigia-noche.sh $F; exit"; log "abrí el vigía"; }
-  for fr in $FRENTES; do
+  # primero los que no han empezado; los relevos, con lo que sobre (22-dic: dos relevos dejaron 4 frentes esperando)
+  nuevos=$(for fr in $FRENTES; do abierta "n-$fr" || echo "$fr"; done)
+  for fr in $nuevos $FRENTES; do
     [ "$(vivas | wc -l)" -ge $MAX ] && break
     disp=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
     [ "$disp" -lt $MIN_MB ] && { log "solo $disp MB disponibles: espero"; break; }
