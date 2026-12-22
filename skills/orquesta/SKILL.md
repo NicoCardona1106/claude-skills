@@ -296,7 +296,7 @@ Abre un archivo de bitácora por trabajo (ej. `.orquesta/<plan>/bitacora.md`)
 cuya PRIMERA línea nombre el documento que estás ejecutando, y escribe ahí,
 no solo en los todos:
 
-- `Tarea N: completa (commits <base7>..<head7>, esfuerzo <nivel>, veredicto PASA)`
+- `Tarea N: completa (commits <base7>..<head7>, veredicto PASA)`
 - `Tarea N: ronda de arreglo R/3 (X resueltos, Y abiertos: <una línea c/u>)`
 - `Decisión: <qué decidí> — <por qué> — <qué cuesta si me equivoco>`
 
@@ -377,21 +377,17 @@ mientras quede una pregunta sin resolver; una búsqueda negativa se reporta con 
 
 Un solo informe estilo nicolas-mode: resultado primero, tabla de tareas con
 veredicto final, hallazgos relevantes, qué quedó pendiente y siguiente paso.
-Propón la memoria en nc-memoria y pon al día la bitácora según nicolas-mode, y prepara el
-commit esperando autorización.
+Propón la memoria en nc-memoria y pon al día la bitácora según nicolas-mode, y sube las
+ramas propias según su regla de git.
 
 ## Opus 5.6 y Sonnet 5.6 en el reparto
 
-- **Esfuerzo de inicio: `medium`** en opus y sonnet, para la sesión del director y para los subagentes (prueba hasta el
-  29-dic-2026). Con `high` van los errores difíciles, el dinero, los datos y la seguridad, sea cual sea el perfil.
-  Fable empieza en `high`.
-- **Cómo se fija:** `effort` en el frontmatter del agente. Para subirlo en una tarea, `effort: "high"` en la llamada de
-  Agent (manda sobre el frontmatter; Claude Code ≥ 2.1.292) o en el `agent()` del Workflow. La variable
+- **Esfuerzo de inicio: `high`** para la sesión del director y para `implementador`, `redactor-cliente`,
+  `disenador-landing` y `auditor-tells` (Nicolas, 2026-12-22: sigue en `high`; la guía de Opus 5.6 sugiere empezar en
+  `medium`, y queda como opción). `revisor` y la talacha con opus, en `medium`.
+- **Cómo se fija:** `effort` en el frontmatter del agente. Para cambiarlo en una tarea, `effort` en la llamada de Agent
+  (manda sobre el frontmatter; Claude Code ≥ 2.1.292) o en el `agent()` del Workflow. La variable
   `CLAUDE_CODE_EFFORT_LEVEL`, si existe, manda sobre los dos. Bajar el esfuerzo antes que pedir «piensa menos».
-- **Perfiles propios:** `implementador`, `revisor` y la talacha con opus, en `medium`; `redactor-cliente`,
-  `disenador-landing` y `auditor-tells` siguen en `high`.
-- **Cierre de la prueba (29-dic-2026):** cada línea de tarea en la bitácora lleva su esfuerzo. Con eso Nicolas decide:
-  si en `medium` hubo más NO PASA que antes, `implementador` vuelve a `high`; si no, se quita la fecha de aquí.
 - **Cuando no basta:** si en `high`/`xhigh` sigue pasando por alto una
   condición, un conflicto entre documentos o no resuelve un bug → `model: fable`
   como subagente puntual. `sonnet` sigue para lo acotado y repetitivo.
