@@ -107,7 +107,7 @@ test('--actualizar-instalado restaura solo los archivos viejos', (t) => {
 test('el hook avisa de FETCH_HEAD viejo o ausente y calla si es reciente', (t) => {
   const { repo, hook } = preparar(t, v2)
   const fetchHead = path.join(repo, '.git', 'FETCH_HEAD')
-  const aviso = /referencias de origin sin fetch .*hacer git fetch antes de afirmar su estado/
+  const aviso = /^REFERENCIAS DE ORIGIN SIN FETCH \(haz git fetch .*\): .*herramientas\/claude-skills \(/m
   const ausente = hook()
   assert.equal(ausente.status, 0, ausente.stderr)
   escribir(repo, '.git/FETCH_HEAD', '')
@@ -115,7 +115,7 @@ test('el hook avisa de FETCH_HEAD viejo o ausente y calla si es reciente', (t) =
   fs.utimesSync(fetchHead, fecha, fecha)
   const r = hook()
   assert.equal(r.status, 0, r.stderr)
-  assert.match(r.stdout, /herramientas\/claude-skills: referencias de origin sin fetch hace 30 h: hacer git fetch antes de afirmar su estado/)
+  assert.match(r.stdout, /^REFERENCIAS DE ORIGIN SIN FETCH .*herramientas\/claude-skills \(1 d\)$/m)
   assert.match(ausente.stdout, aviso)
   const ahora = new Date()
   fs.utimesSync(fetchHead, ahora, ahora)

@@ -12,7 +12,7 @@ const MEM = path.join(WS, 'nc-memoria', 'hechos', 'legado')
 const MAPA = {
   'hub-crm-privado.md': ['propios/hub-crm'],
   'nivalpulse-app.md': ['propios/npersonal'],
-  'panel-agentico.md': ['propios/N Coterminal'],
+  'panel-agentico.md': ['propios/N Coterminal', 'propios/N-Coterminal'], // PC y nube
   'agentkit-core-propio.md': ['ideas/whatsapp-agentkit'],
   'co-axis-parking-maxxcontrol.md': ['sociedad/co-axis/coaxis-parking/panel-agentes', 'sociedad/co-axis/coaxis-parking/parking-agent-builder'],
   'reflexcam-sociedad.md': ['sociedad/reflexcam/codigo'],
@@ -59,8 +59,7 @@ for (const repo of new Set([...Object.values(MAPA).flat(), ...EXTRA])) {
     const fecha = fs.statSync(fetchHead, { throwIfNoEntry: false })
     const horas = fecha ? (ahora - fecha.mtimeMs) / hora : Infinity
     if (horas > 24) {
-      const antiguedad = fecha ? `hace ${Math.floor(horas)} h` : 'registrado (falta FETCH_HEAD)'
-      sinFetch.push(`${repo}: referencias de origin sin fetch ${antiguedad}: hacer git fetch antes de afirmar su estado`)
+      sinFetch.push(`${repo} (${fecha ? `${Math.floor(horas / 24)} d` : 'nunca'})`)
     }
   } catch { /* metadatos inaccesibles: no bloquear el arranque */ }
   try {
@@ -71,7 +70,7 @@ for (const repo of new Set([...Object.values(MAPA).flat(), ...EXTRA])) {
     if (adelante || cambios) sinSubir.push(`${repo}: ${cambios} archivo(s) sin commit${adelante ? `, ${adelante} commit(s) sin push` : ''}`)
   } catch { /* no bloquear el arranque */ }
 }
-if (sinFetch.length) console.log('REFERENCIAS DE ORIGIN DESACTUALIZADAS\n- ' + sinFetch.join('\n- '))
+if (sinFetch.length) console.log('REFERENCIAS DE ORIGIN SIN FETCH (haz git fetch antes de afirmar el estado de estos repos): ' + sinFetch.join(', '))
 
 try {
   // dentro del try: si el hook corre desde una copia sin sync.cjs al lado, avisa y no tumba el arranque
