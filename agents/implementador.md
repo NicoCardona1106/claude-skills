@@ -2,7 +2,7 @@
 name: implementador
 description: Ejecución acotada de código contra un contrato de entregable. Usar cuando el director ya definió ENTREGABLE, FORMATO, ACEPTACIÓN y PROHIBIDO y solo falta construir. Implementación estándar en el stack de Nicolas (Next.js/React, Supabase, Python/FastAPI).
 model: sonnet
-effort: high
+effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 

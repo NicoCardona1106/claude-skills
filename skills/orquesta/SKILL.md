@@ -111,7 +111,7 @@ En el informe final, una columna «a quién fue».
 
 | Tarea | Va a | Por qué |
 |---|---|---|
-| Leer o resumir muchos archivos, un repo entero, un PDF largo, un video | **agy**, partido en tareas cortas (en una lectura larga de una sola vez devuelve vacío); si no se puede partir, subagente `haiku` | ventana enorme, gratis con Google AI Pro; embebe el contexto en el prompt |
+| Leer o resumir muchos archivos, un repo entero, un PDF largo, un video | **agy**, partido en tareas cortas; si sale vacío suele ser el permiso de comandos negado, no el largo (`delegar.cjs` reintenta una vez). Si sigue vacío o no se puede partir, subagente `haiku` | ventana enorme, gratis con Google AI Pro; embebe el contexto en el prompt |
 | Dato actual (precio, versión, noticia) con búsqueda | **agy** | busca en tiempo real; la versión que se fija en un blueprint o manifest se lee del registro (`fable-plan`, Fase 4) |
 | Investigación web, de GitHub o de documentación | **agy** SIEMPRE (`delegar.cjs agy`) | Codex NO tiene red en su sandbox (gh/curl fallan por proxy 127.0.0.1:9, comprobado 2026-11-22); Codex solo trabaja con archivos locales |
 | Segunda opinión de OTRO modelo sobre un diff o un plan | **agy** (rápida) o **codex** (a fondo) | evita el sesgo del mismo modelo |
@@ -133,6 +133,14 @@ En el informe final, una columna «a quién fue».
 **Nota fechada (2026-11-22):** Codex tiene reinicios de cuota gratis que vencen entre el 30-nov y el 5-dic-2026; esa semana priorizar lotes mecánicos a Codex (sin saltarse worktree ni revisión).
 
 **Plugin oficial de OpenAI `codex@openai-codex` (instalado 2026-09-09, v1.0.6; Codex CLI ≥ 0.177).** Comandos: `/codex:rescue [--background|--wait] [--resume|--fresh] <contrato>` (Codex ESCRIBE en el repo actual, sin sandbox → usarlo dentro de un worktree, nunca sobre master), `/codex:review [--base rama]`, `/codex:adversarial-review <foco>` (segunda voz de otro modelo para diseños delicados), `/codex:status`, `/codex:result`, `/codex:cancel`, `/codex:transfer` (pasa esta sesión de Claude a un hilo de Codex CLI: `codex resume <id>`). Desde Bash, el mismo motor: `node "$CLAUDE_PLUGIN_ROOT/scripts/codex-companion.mjs" task --write -C <worktree> "<contrato>"` (probado 2026-09-09: tarea de 3 archivos + tests en 1 min 31, aprobada por revisión). Review gate del plugin SIEMPRE apagado (revisa cada turno con Codex y vacía la cuota de ChatGPT). Regla de los dos fallos: si Codex falla dos veces la misma tarea, vuelve a Claude. Modelo por defecto `gpt-6.2-sol` (`model` en `~/.codex/config.toml`; si dice otro, pasar `--model gpt-6.2-sol`); astra se reserva con `--model gpt-6.3-astra` para diagnósticos y revisión adversaria (tabla de modelos más abajo).
+
+**Reglas y fallos conocidos de Codex:**
+- Claude decide, planea y revisa; ninguna salida de Codex se fusiona sin pasar por `revisor` o el director.
+- Commits sin `Co-Authored-By`, también los de Codex.
+- Error 400 «model is not supported when using Codex with a ChatGPT account»: revisar `codex --version` y
+  `Get-Command codex -All` (el binario viejo de la app de escritorio tapa al de npm) y cerrar por su PID el
+  `app-server` viejo del plugin.
+- Umbrales de cuota y puente a Codex: skill `modo-ahorro`.
 
 Reglas: (1) el contrato de 4 campos va textual en el prompt sea quien sea;
 (2) agy nunca escribe; codex escribe solo en worktree; (3) lo que devuelven
@@ -197,6 +205,12 @@ Desde N-Coterminal: `node herramientas/delegar.cjs <agy|codex> "tarea"
   lleva al menos un comando que sale 0 cuando la tarea está bien y un caso de error o
   borde; lo que solo juzga un humano (aspecto, tono) va aparte como revisión
   del director o de Nicolas, no como criterio que el agente se autocertifica.
+- **Límites**, además de los 4 campos. Se copia textual la línea que toque:
+  - *Investigar, buscar o leer documentos:* «Lecturas acotadas: busca con términos precisos y abre solo la sección que
+    necesitas; amplía solo si la primera mirada no basta. Quien te lee solo ve tu informe: lo que encontraste y no
+    pusiste se pierde.» No va en tareas de código: ahí hay que leer el flujo completo.
+  - *Construir con `sonnet`:* «Haz el cambio más pequeño que cumpla el contrato; lo demás se propone, no se hace. En el
+    informe di todo lo que cambiaste, lo que falló, lo que supusiste y lo que no leíste o no probaste.»
 - **Quinto campo OBLIGATORIO cuando la tarea incluya acciones destructivas o
   irreversibles** (delete, `rm`, `push --force`, migraciones, borrado de
   memorias, envíos a terceros). Va textual en el prompt:
@@ -282,7 +296,7 @@ Abre un archivo de bitácora por trabajo (ej. `.orquesta/<plan>/bitacora.md`)
 cuya PRIMERA línea nombre el documento que estás ejecutando, y escribe ahí,
 no solo en los todos:
 
-- `Tarea N: completa (commits <base7>..<head7>, veredicto PASA)`
+- `Tarea N: completa (commits <base7>..<head7>, esfuerzo <nivel>, veredicto PASA)`
 - `Tarea N: ronda de arreglo R/3 (X resueltos, Y abiertos: <una línea c/u>)`
 - `Decisión: <qué decidí> — <por qué> — <qué cuesta si me equivoco>`
 
@@ -341,7 +355,7 @@ Una vuelta = una entrega + su veredicto; cada una se anota en la bitácora
 - **Vuelta 2 NO PASA por el mismo motivo:** el problema es el contrato, no el
   detalle. Fable diagnostica (punto fijo 3) y el director corrige el contrato
   antes de la vuelta 3. Si el constructor era Codex, ya son sus dos fallos
-  (regla del CLAUDE.md): la vuelta 3 la hace Claude.
+  (regla de los dos fallos): la vuelta 3 la hace Claude.
 - **Vuelta 3 sin PASA:** se para; nunca hay cuarta vuelta automática. La
   tarea vuelve al director con un resumen de por qué no converge:
   ```
@@ -368,10 +382,16 @@ commit esperando autorización.
 
 ## Opus 5.6 y Sonnet 5.6 en el reparto
 
-- **Effort explícito** en cada `agent()` o en el frontmatter; bajar el effort
-  antes que pedir "piensa menos" por prompt. Perfiles propios:
-  `redactor-cliente`, `disenador-landing` y `auditor-tells` en `effort: high`;
-  `revisor` y la talacha con opus, en `medium`.
+- **Esfuerzo de inicio: `medium`** en opus y sonnet, para la sesión del director y para los subagentes (prueba hasta el
+  29-dic-2026). Con `high` van los errores difíciles, el dinero, los datos y la seguridad, sea cual sea el perfil.
+  Fable empieza en `high`.
+- **Cómo se fija:** `effort` en el frontmatter del agente. Para subirlo en una tarea, `effort: "high"` en la llamada de
+  Agent (manda sobre el frontmatter; Claude Code ≥ 2.1.292) o en el `agent()` del Workflow. La variable
+  `CLAUDE_CODE_EFFORT_LEVEL`, si existe, manda sobre los dos. Bajar el esfuerzo antes que pedir «piensa menos».
+- **Perfiles propios:** `implementador`, `revisor` y la talacha con opus, en `medium`; `redactor-cliente`,
+  `disenador-landing` y `auditor-tells` siguen en `high`.
+- **Cierre de la prueba (29-dic-2026):** cada línea de tarea en la bitácora lleva su esfuerzo. Con eso Nicolas decide:
+  si en `medium` hubo más NO PASA que antes, `implementador` vuelve a `high`; si no, se quita la fecha de aquí.
 - **Cuando no basta:** si en `high`/`xhigh` sigue pasando por alto una
   condición, un conflicto entre documentos o no resuelve un bug → `model: fable`
   como subagente puntual. `sonnet` sigue para lo acotado y repetitivo.

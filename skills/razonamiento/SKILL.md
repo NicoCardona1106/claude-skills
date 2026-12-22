@@ -29,7 +29,7 @@ Complementa a `nicolas-mode` (identidad, calidad, memoria). Esta skill documenta
 
 Lo que no se salta, en cualquier orden que tome el trabajo:
 
-1. **Entender** — qué se pide realmente y cuál es el criterio de "terminado". Si es ambiguo, preguntar antes de actuar.
+1. **Entender** — qué se pide realmente y cuál es el criterio de "terminado". Si es ambiguo, preguntar solo cuando la respuesta cambia lo que se hace y equivocarse es serio o difícil de deshacer; si no, elegir, seguir y decirlo (según nicolas-mode).
 2. **Leer** — el código/sistema afectado, de verdad: seguir el flujo completo de extremo a extremo, no solo el archivo que menciona el ticket.
 3. **Causa raíz** — un reporte nombra un síntoma. Antes de editar, buscar todos los callers de lo que se va a tocar. El fix correcto vive donde todos los caminos convergen, no en el camino que nombró el ticket.
 4. **Planificar** — solución mínima que resuelve la causa raíz. Comparar alternativas solo si hay más de una válida; recomendar una con justificación, no listar por listar.
