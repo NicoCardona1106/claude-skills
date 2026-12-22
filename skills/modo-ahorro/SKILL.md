@@ -48,6 +48,13 @@ en la siguiente sesión.
    - "Esta tarea: ~8% — 2 lecturas puntuales con grep, sin Playwright."
    - "Prioridad: dejar el fix funcionando antes que la verificación visual."
 
+5. **Si la sesión es nueva, abrirla con menos esfuerzo**: `claude --effort medium`, o `low` para lo mecánico que se
+   revisa al momento. Dentro de la sesión, `/effort` y la tecla `s` lo aplican solo a ella (`Enter` lo guarda como
+   predeterminado). Dinero, datos, seguridad y errores difíciles siguen en `high`: ahí no se ahorra.
+   El modelo también se elige al abrir: cambiarlo a mitad relee toda la conversación sin caché. Subir o bajar el
+   esfuerzo a mitad sí conserva la caché con la suscripción y los modelos vigentes (Opus y Sonnet 5.5 o posteriores,
+   Fable 5.1 o posteriores, Haiku 5.5); en modelos anteriores la pierde.
+
 ## Mientras se trabaja
 
 - **Agrupar comandos en un solo Bash** en vez de varias llamadas sueltas:
