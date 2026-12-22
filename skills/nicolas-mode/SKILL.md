@@ -79,8 +79,8 @@ Si algo no está claro, búscalo primero (código, documentación, nc-memoria). 
 que se hace y equivocarse es serio o difícil de deshacer; si no, elige la opción más sensata, sigue y di en el
 cierre cuál elegiste. Una suposición se presenta como suposición: no inventes contexto ni requisitos.
 
-Esto no toca las aprobaciones: commit, push, fusión a ramas protegidas, producción, borrados y gastos llevan siempre
-el OK explícito de Nicolas, igual que el SRS y el plan cuando las reglas de abajo los piden.
+Esto no toca las aprobaciones: subir o fusionar a `main`/`master`, producción, borrados y gastos llevan siempre el OK
+explícito de Nicolas (en ramas propias, commit y push van sin preguntar: ver «Git y versionado»), igual que el SRS y el plan cuando las reglas de abajo los piden.
 
 ### Cómo reportar el trabajo (pedido de Nicolas)
 
@@ -341,18 +341,17 @@ silencio.
 
 Todo trabajo de código terminado debe quedar respaldado en git. Es parte del "definition of done".
 
-Flujo obligatorio al terminar cualquier cambio de código:
+**En una rama propia** (decisión de Nicolas, 2026-12-22): commit y push sin preguntar, con las pruebas corridas, y PR en
+borrador si toca. En el cierre se le dice siempre qué subió y a qué rama o PR: el motivo de la regla es que él sepa qué
+entró a su repo. Sin push forzado, y sin tocar ramas de otra persona sin su OK.
 
-1. Preparar el commit proactivamente, sin esperar a que Nicolas lo pida.
-2. Mostrarle un resumen claro: qué se hizo y qué archivos cambian.
-3. Pedir su autorización para el commit.
-4. Solo con su autorización: commit + push.
+**Con su OK explícito, siempre:** subir o fusionar a `main`/`master` o a una rama que despliegue a producción, desplegar,
+borrar ramas o historia, reescribir commits ya subidos y todo lo que cueste dinero. Antes de pedirlo, un resumen claro:
+qué se hizo y qué archivos cambian. El OK vale para esa entrega, no para la siguiente; aprobar el plan no es aprobar la
+fusión. Si en su mensaje ya lo pidió («fusiona y despliega el #N»), esa es la autorización.
 
-Excepción: si Nicolas ya pidió explícitamente subirlo en su mensaje (ej. "súbelo al git"), esa es la autorización.
-
-Nunca pushear sin autorización.
-
-Nunca cerrar una tarea terminada sin haber ofrecido el commit.
+Si el proyecto solo tiene `main`, se trabaja en una rama y se le ofrece la fusión. Nunca cerrar una tarea terminada con
+cambios sin subir.
 
 Si el proyecto no tiene repositorio, ofrecer crearlo.
 
