@@ -85,3 +85,43 @@ test('plan, API de sync, aplicación repetida y retirada selectiva', (t) => {
   assert.deepEqual(fs.readdirSync(dir).sort(), ['ajena', 'real'])
   assert.deepEqual(foto().filter(([p]) => p.includes('skills-archivo')), aplicada.filter(([p]) => p.includes('skills-archivo')))
 })
+
+const skill = (dir) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'SKILL.md'), 'x') }
+
+test('un destino que es la propia fuente (unión) no se archiva ni se enlaza a sí mismo', (t) => {
+  const { ruta, foto, correr } = montar(t)
+  skill(ruta('.claude/skills/uno'))
+  fs.mkdirSync(ruta('.agents'))
+  fs.symlinkSync(ruta('.claude/skills'), ruta('.agents/skills'), 'junction')
+  const antes = foto()
+  assert.match(correr(['--aplicar']), /misma carpeta que la fuente[\s\S]*0 carpetas, 0 cambio/)
+  assert.match(correr(['--quitar', '--aplicar']), /0 cambio/)
+  assert.deepEqual(foto(), antes)
+})
+
+test('una skill de Claude que apunta a la carpeta real de otro CLI no se archiva', (t) => {
+  const { ruta, foto, correr } = montar(t)
+  for (const nombre of ['uno', 'viaje']) {
+    skill(ruta('.codex/skills/' + nombre))
+    fs.mkdirSync(ruta('.claude/skills'), { recursive: true })
+    fs.symlinkSync(ruta('.codex/skills/' + nombre), ruta('.claude/skills/' + nombre), 'junction')
+  }
+  const antes = foto()
+  assert.match(correr(['--aplicar']), /0 cambio/)
+  assert.deepEqual(foto(), antes)
+})
+
+test('archivar dos veces el mismo día no falla ni pisa la primera copia', (t) => {
+  const { ruta, correr } = montar(t)
+  const dir = ruta('.codex/skills/uno')
+  skill(ruta('.claude/skills/uno'))
+  for (const texto of ['primera', 'segunda', 'tercera']) {
+    fs.rmSync(dir, { recursive: true, force: true })
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'SKILL.md'), texto)
+    correr(['--aplicar'])
+  }
+  const arch = ruta('.codex/skills-archivo')
+  assert.deepEqual(fs.readdirSync(arch).sort().map((n) => fs.readFileSync(path.join(arch, n, 'SKILL.md'), 'utf8')), ['primera', 'segunda', 'tercera'])
+  assert.equal(fs.readFileSync(ruta('.claude/skills/uno/SKILL.md'), 'utf8'), 'x')
+})

@@ -43,7 +43,7 @@ test('plan, BOM, respaldos únicos y retirada sin borrar registros ajenos', (t) 
   fs.mkdirSync(ruta('.claude'))
   const ajeno = { command: 'node mi-bienvenida.cjs /datos/bienvenida.cjs' }
   const original = '\uFEFF' + JSON.stringify({ idioma: 'es', hooks: {
-    SessionStart: [{ hooks: [ajeno, { command: 'node "C:\\ruta vieja\\bienvenida.cjs"' }] }]
+    SessionStart: [{ hooks: [ajeno, { command: 'node "C:\\ruta vieja\\claude-skills\\hooks\\bienvenida.cjs"' }] }]
   } })
   fs.writeFileSync(archivo, original)
   const antes = foto()
@@ -80,7 +80,7 @@ test('--quitar distingue rutas sin comillas con espacios y nombres parecidos', (
   const archivo = ruta('.claude/settings.json')
   fs.mkdirSync(ruta('.claude'))
   const ajeno = { command: 'node C:\\ruta vieja\\mi-bienvenida.cjs' }
-  const propio = { command: 'node C:\\ruta vieja\\bienvenida.cjs' }
+  const propio = { command: 'node C:\\ruta vieja\\claude-skills\\hooks\\bienvenida.cjs' }
   fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [{ hooks: [ajeno, propio] }] } }))
   correr(['--quitar', '--aplicar'])
   assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks, { SessionStart: [{ hooks: [ajeno] }] })
@@ -90,4 +90,51 @@ test('la API admite una casa sin settings previos', (t) => {
   const { casa, ruta } = montar(t)
   require('./instalar-hooks.cjs').instalarHooks({ casa, aplicar: true })
   assert.deepEqual(fs.readdirSync(ruta('.claude')), ['settings.json'])
+})
+
+test('el mismo nombre en otra carpeta es ajeno: ni --aplicar ni --quitar lo tocan', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  const ajenos = [
+    'node "D:/otro proyecto/recordar-memoria.cjs"',
+    'node D:/otro-claude-skills/hooks/recordar-memoria.cjs',
+    'node C:/otro proyecto/aviso.cjs C:/x/.claude/hooks/recordar-memoria.cjs',
+  ].map((command) => ({ command }))
+  const propios = [
+    'node "C:/u/.claude/hooks/recordar-memoria.cjs"',
+    'node ~/.claude/hooks/recordar-memoria.cjs',
+    'node C:\\José Pérez\\claude-skills\\hooks\\recordar-memoria.cjs',
+  ].map((command) => ({ command }))
+  const poner = () => fs.writeFileSync(archivo, JSON.stringify({ hooks: { Stop: [{ hooks: [...ajenos, ...propios] }] } }))
+  const stop = () => JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks.Stop
+  poner(); correr(['--quitar', '--aplicar'])
+  assert.deepEqual(stop(), [{ hooks: ajenos }])
+  poner(); correr(['--aplicar'])
+  assert.deepEqual(stop(), [{ hooks: [...ajenos, ...propios] }]) // Stop no es evento del repo
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { PostToolUse: [{ hooks: ajenos }] } }))
+  correr(['--aplicar'])
+  assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks.PostToolUse[0], { hooks: ajenos })
+})
+
+test('reconoce el hook con variables delante: no lo duplica y --quitar lo retira', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  const grupo = { hooks: [{ command: 'NC_X=1 B="dos palabras" node C:/v/claude-skills/hooks/bienvenida.cjs' }] }
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [grupo] } }))
+  assert.match(correr(['--aplicar']), /quita registro de bienvenida/)
+  assert.equal(fs.readFileSync(archivo, 'utf8').match(/bienvenida\.cjs/g).length, 1)
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [grupo] } }))
+  correr(['--quitar', '--aplicar'])
+  assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks, {})
+})
+
+test('si no se puede reemplazar settings.json, no queda el .tmp', (t) => {
+  const { casa, ruta } = montar(t)
+  fs.mkdirSync(ruta('.claude'))
+  fs.writeFileSync(ruta('.claude/settings.json'), '{}')
+  t.mock.method(fs, 'renameSync', () => { throw new Error('EPERM simulado') })
+  assert.throws(() => require('./instalar-hooks.cjs').instalarHooks({ casa, aplicar: true }), /EPERM simulado/)
+  assert.deepEqual(fs.readdirSync(ruta('.claude')).sort(), ['settings.json', 'settings.json.antes-instalar-hooks'])
 })

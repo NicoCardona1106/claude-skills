@@ -38,18 +38,31 @@ function guardar(archivo, original, texto) {
     fs.renameSync(tmp, archivo)
     if (!fs.readFileSync(archivo).equals(Buffer.from(texto))) throw new Error('falló la verificación')
   } catch (e) {
+    fs.rmSync(tmp, { force: true }) // es una copia completa de los ajustes
     throw new Error(`${archivo}: ${e.message} (${copia ? 'respaldo en ' + copia : 'sin archivo previo'})`)
   }
 }
 
 // Solo el ejecutable o el script de Node, no los argumentos de otro programa.
-function archivoDelHook(command) {
-  const partes = command?.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? []
-  const nombre = (p) => path.posix.basename(p.replace(/["']/g, '').replace(/\\/g, '/'))
-  const ejecutable = nombre(partes.shift() ?? '')
-  if (!/^node(?:\.exe)?$/i.test(ejecutable)) return ejecutable
-  const script = nombre(partes.find((p) => !p.startsWith('-')) ?? '')
-  return /\.[cm]?js$/i.test(script) ? script : nombre(partes.join(' '))
+function rutaDelHook(command) {
+  // NC_X=1 node …: las variables van delante del ejecutable
+  const orden = command?.replace(/^\s*(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"']*)\s+)+/, '')
+  const partes = orden?.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? []
+  const limpia = (p) => p.replace(/["']/g, '').replace(/\\/g, '/')
+  const ejecutable = limpia(partes.shift() ?? '')
+  if (!/^node(?:\.exe)?$/i.test(path.posix.basename(ejecutable))) return ejecutable
+  const i = partes.findIndex((p) => !p.startsWith('-'))
+  if (i < 0) return ''
+  if (/^["']/.test(partes[i])) return limpia(partes[i])
+  const resto = partes.slice(i).join(' ') // sin comillas y con espacios: hasta el primer .js
+  return limpia(resto.match(/^.*?\.[cm]?js(?=\s|$)/i)?.[0] ?? partes[i])
+}
+
+// Propio solo por la ruta (la de este clon, claude-skills/hooks/ o .claude/hooks/): el nombre de archivo no basta.
+function esDelRepo(command, archivo) {
+  const ruta = '/' + rutaDelHook(command).toLowerCase()
+  return ruta === '/' + path.join(__dirname, 'hooks', archivo).replace(/\\/g, '/').toLowerCase() ||
+    ['claude-skills', '.claude'].some((carpeta) => ruta.endsWith(`/${carpeta}/hooks/${archivo}`))
 }
 
 function instalarHooks({ casa = process.env.USERPROFILE || process.env.HOME, aplicar = false, quitar = false } = {}) {
@@ -70,7 +83,7 @@ function instalarHooks({ casa = process.env.USERPROFILE || process.env.HOME, apl
         const antes = g.hooks.length
         g.hooks = g.hooks.filter(({ command }) => {
           if (!command || (!quitar && command === comando)) return true
-          return archivoDelHook(command) !== h.archivo
+          return !esDelRepo(command, h.archivo)
         })
         if (g.hooks.length !== antes) { cambios++; console.log(`quita registro de ${h.archivo}`) }
         return g.hooks.length > 0

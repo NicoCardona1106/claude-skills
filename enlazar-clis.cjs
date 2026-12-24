@@ -36,6 +36,8 @@ function skillsDePlugins() {
   return fuentes
 }
 
+const real = (p) => { try { return fs.realpathSync.native(p) } catch { return null } }
+
 // En Windows, unlink da EPERM con junctions de carpeta. En Linux, los symlinks requieren unlink.
 function quitarEnlace(p) { return process.platform === 'win32' ? fs.rmdirSync(p) : fs.unlinkSync(p) }
 
@@ -52,14 +54,21 @@ function enlazar(soloCheck = process.argv.includes('--check'), quitar = false) {
   const hacer = (msg, fn) => { cambios++; console.log((soloCheck ? '[check] ' : '') + msg); if (!soloCheck) fn() }
   const archivar = (dir, nombre) => {
     const arch = dir + '-archivo'
-    const dest = path.join(arch, `${nombre}-${fecha}`)
+    let dest = path.join(arch, `${nombre}-${fecha}`)
+    for (let n = 2; fs.existsSync(dest); n++) dest = path.join(arch, `${nombre}-${fecha}-${n}`)
     hacer(`archiva copia real ${path.join(dir, nombre)} -> ${dest}`, () => {
       fs.mkdirSync(arch, { recursive: true }); fs.renameSync(path.join(dir, nombre), dest)
     })
   }
 
+  // carpetas de donde salen las skills: un destino que sea una de ellas (por unión) archivaría la propia fuente
+  const origenes = new Set([CLAUDE, ...[...fuente.values()].map((p) => path.dirname(p))].map(real))
+  let carpetas = 0
+
   for (const dir of DESTINOS) {
     if (!fs.existsSync(dir)) continue
+    if (origenes.has(real(dir))) { console.log(`aviso: ${dir} es la misma carpeta que la fuente; no se toca`); continue }
+    carpetas++
     const libres = new Set()
     for (const nombre of fs.readdirSync(dir)) {
       if (nombre.startsWith('.')) continue // .system de Codex y similares
@@ -79,6 +88,7 @@ function enlazar(soloCheck = process.argv.includes('--check'), quitar = false) {
         libres.add(nombre)
         hacer(`quita junction ${p} (-> ${destino})`, () => quitarEnlace(p))
       } else if (!quitar && st.isDirectory()) {
+        if (real(p) === real(fuente.get(nombre) ?? path.join(CLAUDE, nombre))) continue // la de Claude apunta aquí
         libres.add(nombre)
         archivar(dir, nombre) // copia real: se desactualiza sola; se guarda y se reemplaza por junction si aplica
       }
@@ -90,7 +100,7 @@ function enlazar(soloCheck = process.argv.includes('--check'), quitar = false) {
         fs.symlinkSync(fuente.get(nombre), p, 'junction'))
     }
   }
-  console.log(`CLIs: ${deseadas.size} skills compartidas en ${DESTINOS.filter((d) => fs.existsSync(d)).length} carpetas, ${cambios} cambio(s)${soloCheck ? ' (solo check)' : ''}`)
+  console.log(`CLIs: ${deseadas.size} skills compartidas en ${carpetas} carpetas, ${cambios} cambio(s)${soloCheck ? ' (solo check)' : ''}`)
 }
 
 module.exports = { enlazar }
