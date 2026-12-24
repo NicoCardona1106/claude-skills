@@ -8,7 +8,8 @@
 //   --forzar                          -> pisa también los archivos con cambios propios (con respaldo)
 // Compara como sync.cjs (clasificarInstalados): iguales salvo CRLF no se tocan, una versión vieja del historial se
 // reemplaza y un cambio propio no se pisa. Necesita que el repo sea un clon git con su historial.
-// Reglas: solo toca las skills del repo que YA están instaladas (las podadas no reviven), nunca skills-archivo ni
+// Reglas: sin --nuevas ni --primera-instalacion solo toca las skills del repo que YA están instaladas. Podada es la que
+// está en skills-archivo de ESTE equipo o en podadas.txt del repo (opcional, un nombre por línea). Nunca skills-archivo ni
 // skills de terceros, no borra archivos locales que el repo no tenga. Si ~/.claude/skills es un enlace al repo
 // (nube), no hay nada que copiar. No escribe a través de una unión a otra carpeta. Las skills no se quitan desde aquí: se archivan a mano en skills-archivo.
 const fs = require('fs')
@@ -55,6 +56,7 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
   // archivada = en skills-archivo hay, hasta 3 niveles abajo, una carpeta con ese nombre o un SKILL.md con `name: <n>`
   // (la poda y enlazar-clis archivan también como `<n>-<fecha>` o dentro de carpetas de respaldo)
   const nombresArchivados = new Set()
+  const clave = (n) => n.replace(/-\d{4}-\d{2}-\d{2}.*$/, '').toLowerCase() // «SRS-2026-11-22» es la misma que «srs»
   const recorrerArchivo = (dir, nivel) => {
     if (nivel > 3) return
     let entradas = []
@@ -62,15 +64,18 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
     for (const e of entradas) {
       if (!e.isDirectory()) continue
       const sub = path.join(dir, e.name)
-      nombresArchivados.add(e.name)
-      try { const m = /^name:\s*["']?([^\s"']+)/m.exec(fs.readFileSync(path.join(sub, 'SKILL.md'), 'utf8')); if (m) nombresArchivados.add(m[1]) } catch { /* sin SKILL.md */ }
+      nombresArchivados.add(clave(e.name))
+      try { const m = /^name:\s*["']?([^\s"']+)/m.exec(fs.readFileSync(path.join(sub, 'SKILL.md'), 'utf8')); if (m) nombresArchivados.add(clave(m[1])) } catch { /* sin SKILL.md */ }
       recorrerArchivo(sub, nivel + 1)
     }
   }
   recorrerArchivo(archivo, 1)
-  const archivada = (n) => nombresArchivados.has(n)
+  // lista versionada y opcional: skills-archivo solo sabe lo podado en este equipo
+  const lista = path.join(repo, 'podadas.txt')
+  const listadas = new Set(existe(lista) ? fs.readFileSync(lista, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map(clave) : [])
+  const archivada = (n) => nombresArchivados.has(clave(n)) || listadas.has(clave(n))
   const revividas = nuevas.filter(archivada)
-  if (revividas.length) return { codigo: 2, lineas: [`--nuevas: ${revividas.join(', ')} está archivada en skills-archivo (poda): restáurala a mano si de verdad vuelve`] }
+  if (revividas.length) return { codigo: 2, lineas: [`--nuevas: ${revividas.join(', ')} está podada (skills-archivo o podadas.txt): quítala de ahí si de verdad vuelve`] }
 
   // pares [origen en el repo, destino en ~/.claude, etiqueta]
   const pares = []
@@ -87,7 +92,7 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
     for (const s of delRepo) {
       if (!instaladas.includes(s) && !nuevas.includes(s) && (!primera || archivada(s))) {
         if (!archivada(s)) sinSkills++
-        decir(`  no instalada: ${s}${archivada(s) ? ' (archivada en la poda; no se revive)' : ' (usa --nuevas ' + s + ' para bajarla)'}`)
+        decir(`  no instalada: ${s}${archivada(s) ? (listadas.has(clave(s)) ? ' (en podadas.txt; no se revive)' : ' (archivada en la poda; no se revive)') : ' (usa --nuevas ' + s + ' para bajarla)'}`)
         continue
       }
       for (const f of archivos(path.join(repo, 'skills', s))) pares.push([path.join(repo, 'skills', s, f), path.join(destSkills, s, f), `skills/${s}/${f.split(path.sep).join('/')}`])
@@ -103,7 +108,7 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
     if (existe(d) || primera) pares.push([o, d, `agents/${a}.md`])
     else { sinAgentes++; decir(`  no instalado: agents/${a}.md (usa --primera-instalacion)`) }
   }
-  if (limpio) decir('OJO este equipo no tiene ninguna skill del repo. Primera instalación: node instalar.cjs --primera-instalacion (plan) y luego con --aplicar')
+  if (limpio) decir('OJO este equipo no tiene ninguna skill del repo. Primera instalación: node instalar.cjs --primera-instalacion (plan) y luego con --aplicar. Baja todo lo del repo salvo lo archivado aquí o listado en podadas.txt')
   if (existe(path.join(repo, 'CLAUDE.md'))) pares.push([path.join(repo, 'CLAUDE.md'), path.join(claude, 'CLAUDE.md'), 'CLAUDE.md'])
 
   const clases = new Map(clasificarInstalados(claude, repo).archivos.map((a) => [a.instalado, a.clase]))
@@ -150,6 +155,9 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
   const faltan = sinSkills || sinAgentes ? ` · sin instalar: ${sinSkills} skill(s), ${sinAgentes} agente(s)` : ''
   decir(`${copiar} archivo(s) ${modo}, ${saltados} saltado(s) por tener cambios locales${faltan}${aplicar && copiar ? ` · respaldo en ${respaldo}` : ''}`)
   if (!aplicar && copiar) decir(check ? 'difiere del repo' : `plan: nada escrito. Para copiar: node instalar.cjs${primera ? ' --primera-instalacion' : ''} --aplicar`)
+  if (primera) decir(existe(lista)
+    ? 'podadas: se omiten las de podadas.txt y las de skills-archivo de este equipo'
+    : 'OJO podadas: el repo no trae podadas.txt, así que solo se omite lo archivado en skills-archivo de ESTE equipo; lo que hayas podado en otro equipo también baja')
   const codigo = check ? (copiar || saltados || enlaceAjeno || limpio ? 1 : 0) : aplicar && saltados ? 1 : 0
   return { codigo, lineas }
 }

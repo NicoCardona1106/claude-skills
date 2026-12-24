@@ -255,3 +255,32 @@ test('Windows: la letra de unidad en minúscula no parece otro clon', { skip: pr
   const repo = m.repo[0].toLowerCase() + m.repo.slice(1)
   assert.match(instalar({ repo, casa: m.casa, argv: ['--check'] }).lineas.join('\n'), /ok, enlazado/)
 })
+
+test('primera instalación sin podadas.txt: el plan y la salida avisan que lo podado en otro equipo baja', () => {
+  const m = montar()
+  for (const argv of [['--primera-instalacion'], ['--primera-instalacion', '--aplicar']]) {
+    assert.match(m.correr(...argv).lineas.join('\n'), /no trae podadas\.txt.*otro equipo también baja/)
+  }
+})
+
+test('podadas.txt: lo listado no baja en la primera instalación ni con --nuevas', () => {
+  const m = montar()
+  fs.writeFileSync(path.join(m.repo, 'podadas.txt'), '\uFEFF# podadas en el PC\r\n\r\nGrill-Me\r\n')
+  const r = m.correr('--primera-instalacion', '--aplicar')
+  assert.equal(r.codigo, 0)
+  assert.ok(!fs.existsSync(path.join(m.casa, '.claude/skills/grill-me')))
+  assert.match(r.lineas.join('\n'), /grill-me \(en podadas\.txt/)
+  assert.doesNotMatch(r.lineas.join('\n'), /no trae podadas/)
+  assert.equal(m.correr('--nuevas', 'grill-me').codigo, 2)
+  assert.equal(m.correr('--check').codigo, 0)
+})
+
+test('una archivada con sufijo de fecha o en otras mayúsculas no revive', () => {
+  for (const nombre of ['grill-me-2026-11-22', 'grill-me-2026-11-22-2', 'Grill-Me']) {
+    const m = montar()
+    fs.mkdirSync(path.join(m.casa, '.claude/skills-archivo', nombre), { recursive: true })
+    assert.equal(m.correr('--primera-instalacion', '--aplicar').codigo, 0, nombre)
+    assert.ok(!fs.existsSync(path.join(m.casa, '.claude/skills/grill-me')), nombre)
+    assert.equal(m.correr('--nuevas', 'grill-me').codigo, 2, nombre)
+  }
+})
