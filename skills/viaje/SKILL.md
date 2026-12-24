@@ -1,6 +1,6 @@
 ---
 name: viaje
-description: "Protocolo para trabajar en los proyectos de Nicolas desde un equipo secundario (portátil de viaje): qué llevar antes de salir, cómo instalar skills/MCP con junctions en PowerShell, cómo mantener RETORNO.md vivo durante el viaje y cómo cerrar al volver sin perder ni mezclar memoria. Usar cuando Nicolas diga 'me voy de viaje', 'voy a trabajar desde el portátil', '/viaje' o 'volví del viaje'."
+description: "Protocolo para trabajar en los proyectos de Nicolas desde un equipo secundario (portátil de viaje): qué llevar antes de salir, cómo poner el equipo como el PC con nc-equipo (doctor, plan, aplicar, llevar), cómo mantener RETORNO.md vivo durante el viaje y cómo cerrar al volver sin perder ni mezclar memoria. Usar cuando Nicolas diga 'me voy de viaje', 'voy a trabajar desde el portátil', '/viaje' o 'volví del viaje'."
 ---
 
 # viaje — protocolo de equipo secundario
@@ -28,51 +28,73 @@ Checklist — cada punto se marca solo si se verificó, no por darlo por hecho:
    el panel en el portátil sin clonar el repo. Verificación: el archivo
    exportado existe y el `Setup.exe` corre en el portátil sin pedir re-sembrar
    la config al primer arranque.
+5. **`nc-equipo llevar` en el PC**: lista, con su ruta, lo que no viaja por
+   git (token de Milo, `.nc-toque`, datos de N-Coterminal v0.2) y dice si
+   existe, sin mostrar su contenido. Lo que se lleve va por un medio seguro,
+   nunca por el chat ni por git.
 
 ## En el portátil
 
-- Skills: clonar `claude-skills` e instalar copiando (o con junction) las
-  carpetas necesarias a `~/.claude/skills/`.
-- Compartir esas mismas skills con Codex y Antigravity: correr
-  `node sync.cjs` en el clon de `claude-skills` (llama a `enlazar-clis.cjs`,
-  que crea las junctions en `~/.codex/skills`, `~/.gemini/antigravity/skills`
-  y `~/.gemini/skills`). Correrlo desde PowerShell o Node, no con `mklink`
-  desde Git Bash (mangla las rutas de Windows).
-- MCP en Codex y agy: `mempalace` y `playwright`. Ojo con `playwright`: usa
-  `cmd /c npx -y @playwright/mcp@latest` (agy sin el `--` inicial) — pero si
-  se escribe el comando desde **Git Bash**, el `/c` de `cmd /c` se convierte
-  solo en `C:/`; revisar `config.toml` y `mcp_config.json` después y corregir
-  a `/c` a mano si pasó.
-- Instrucciones del proyecto para cada CLI: `AGENTS.md` (Codex) y `GEMINI.md`
-  (Antigravity), copiados del resumen de `nicolas-mode` (< 3 KB; `GEMINI.md`
-  tiene tope de 12.000 caracteres).
+El equipo se pone como el PC con `nc-equipo` (nc-herramientas, `equipo/nc-equipo.cjs`): un solo comando dice qué
+falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
+
+1. En la carpeta `nc-workspace` del equipo, clonar en este orden y con historial (sin `--depth`, `instalar.cjs` lo
+   lee): `nc-herramientas` **como** `herramientas`, `claude-skills` dentro (`herramientas\claude-skills`) y
+   N-Coterminal en `propios\N Coterminal` (dueño de los hooks y el arranque de Milo, la barra de Codex y el hook de
+   NCT2). Requisitos: Node 24, Git, gh y
+   Python, del kit winget del equipo. Para `milo-arranque`, construir Milo antes (`node construir.ts` en
+   `milo/escritorio`); sin el `.exe`, el doctor lo marca «falta» con ese mismo comando.
+2. Desde `nc-workspace`: `node herramientas\equipo\nc-equipo.cjs doctor --perfil portatil` → lista de piezas con
+   ✔ / ! / ✘ y, en cada una que falta, el comando que la arregla.
+   Si el workspace no está en `~/nc-workspace`, poner antes `NC_WORKSPACE` (y `NC_COTERMINAL` si el clon de
+   N-Coterminal no está en `propios/N Coterminal` ni en `propios/N-Coterminal`).
+3. `nc-equipo.cjs plan --perfil portatil` → corre el plan de cada dueño sin escribir nada. Leerlo.
+4. En un equipo sin skills del repo, bajarlas primero (nc-equipo aún no pasa esta bandera, y el `instalar.cjs --aplicar`
+   que propone el doctor no las trae): `node herramientas\claude-skills\instalar.cjs --primera-instalacion` muestra el
+   plan y con `--aplicar` copia todas las skills y agentes del repo, menos lo archivado en `skills-archivo` de ese
+   equipo y lo listado en `claude-skills/podadas.txt`. **Leer el aviso de podadas antes de aplicar**: sin
+   `podadas.txt`, en un equipo nuevo también bajan las que se podaron en el PC; anotarlas ahí antes de aplicar, o
+   moverlas después a `~/.claude/skills-archivo`.
+   Luego `nc-equipo.cjs aplicar --perfil portatil --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en
+   orden, y vuelve a revisar cada pieza. Aquí `claude-skills/instalar.cjs` solo pone al día las skills ya instaladas;
+   `sync.cjs` va al revés (de `~/.claude` al repo) y no hace falta. Si «Skills» avisa «local más nueva o editada», son
+   cambios propios del equipo y nc-equipo se detiene ahí: revisarlos con
+   `node herramientas\claude-skills\sync.cjs --check` o aplicar el resto con `--solo` sin `skills`.
+   Siempre con `--perfil portatil` hasta que exista `nc-memoria/.nc-equipo`: sin él, nc-equipo toma «pc» en Windows y
+   registraría el portátil en nc-memoria como el PC.
+5. `nc-equipo.cjs llevar` → lo que no viaja por git (token de Milo, `.nc-toque`, datos de N-Coterminal v0.2). Cada
+   cosa que se traiga a mano va a `RETORNO.md`. La llave SSH no se lleva: se crea una nueva en el portátil.
+6. Lo que nc-equipo aún no cubre:
+   - `AGENTS.md` (Codex) y `GEMINI.md` (Antigravity) del proyecto, copiados del resumen de `nicolas-mode` (< 3 KB;
+     `GEMINI.md` tiene tope de 12.000 caracteres).
+
 - **`RETORNO.md` es un documento vivo**: se crea al salir y cada cambio que se
   hace en el portátil deja ahí su propia línea, con cómo verificar que quedó
   bien — no se escribe de memoria al final, se alimenta en el momento.
-- El Mempalace del portátil (si se instala) es **otro palacio**, no el del PC
-  principal — nunca se fusiona a ciegas. Se descarta al volver; lo que valga
-  la pena conservar se saca con `/cosecha` antes de cerrar cada sesión, no
-  copiando la base de datos.
+- La memoria es **nc-memoria**, que viaja por git entre equipos (los resúmenes
+  de sesión incluidos): no hay un palacio aparte que fusionar al volver.
+  `/cosecha` al cerrar cada sesión sigue siendo la forma de no perder
+  decisiones y lecciones.
 
 ## Durante
 
 - Con poco plan disponible: aplicar la skill `modo-ahorro` (viaja en el
   clon de `claude-skills` con las demás).
-- Al cerrar cada día: `/cosecha` para no perder decisiones y lecciones del
-  día en un palacio que se va a descartar.
+- Al cerrar cada día: `/cosecha` para que las decisiones y lecciones del día
+  lleguen a nc-memoria.
 
 ## Al volver (PC principal)
 
 1. `git pull` en **todos** los clones tocados. Verificar con `git log
-   --oneline -3` que aparecen los commits del viaje.
+   --oneline -3` que aparecen los commits del viaje. En `claude-skills`, tras
+   el pull: `node instalar.cjs --aplicar` (repo → `~/.claude`) para que el PC
+   reciba lo del viaje; lo que salte por cambios propios del PC se revisa con
+   `node sync.cjs --check`.
 2. Ejecutar `RETORNO.md` **en orden**, marcando cada punto `[x]` solo tras
    verificarlo en disco (no basta con que "debería estar").
 3. `/cosecha` de las sesiones del portátil que no se cosecharon en el
-   momento, para no perder lo que quedó sin bajar al palacio del PC.
-4. Trasladar al palacio del PC lo que valga del wing/room que se creó en el
-   Mempalace del portátil (sección del propio `RETORNO.md` lo detalla cajón
-   por cajón) — y solo eso, el resto se descarta con el palacio del portátil.
-5. Borrar credenciales sueltas que hayan quedado en el clon del portátil
+   momento (sus resúmenes ya llegaron por nc-memoria).
+4. Borrar credenciales sueltas que hayan quedado en el clon del portátil
    (ej. un `.env.download` con claves) **antes** de darlo por cerrado — nunca
    se suben a git, y tampoco deben quedar vivas sin necesidad.
 
