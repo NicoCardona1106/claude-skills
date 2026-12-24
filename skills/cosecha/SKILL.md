@@ -126,6 +126,12 @@ node nc-memoria/herramientas/nc-memoria.cjs retirar --clave <nombre> --autor cla
 - Confirma cada propuesta con una línea («propuesta <id> · editar X» / «crear Y») y recuerda a Nicolas que las
   aprueba en la bandeja de NCT2; hasta entonces no son memoria.
 
+## Cierre de sesión — actualizar las fichas de proyecto
+
+Antes del paso D, lista los repos con commits fusionados o enviados con push en la sesión. Usa `git log --since="<inicio de sesión>"` y el registro de pushes de la sesión. Haz `git fetch` en cada repo antes de afirmar su estado.
+Prepara la ficha completa de cada proyecto con el bloque `## Estado actual` reemplazado. Tras la confirmación del paso D, propón el archivo con `node nc-memoria/herramientas/nc-memoria.cjs proponer --accion editar --clave <proyecto> --autor claude --motivo "cierre de sesión" --texto <archivo>`.
+Aplica también en portátil, nube y modo ahorro. El resumen de sesión no sustituye la ficha.
+
 ## Modo `--review` (poda mensual)
 
 1. Estado de la memoria, en este orden (todo de solo lectura):
