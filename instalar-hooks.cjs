@@ -43,25 +43,30 @@ function guardar(archivo, original, texto) {
   }
 }
 
-// Solo el ejecutable o el script de Node, no los argumentos de otro programa.
-function rutaDelHook(command) {
+// Dónde está en el comando el ejecutable o el script de Node (sin los argumentos de otro programa).
+function partir(command = '') {
   // NC_X=1 node …: las variables van delante del ejecutable
-  const orden = command?.replace(/^\s*(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"']*)\s+)+/, '')
-  const partes = orden?.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? []
+  const [variables] = /^\s*(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"']*)\s+)*/.exec(command)
+  const partes = [...command.slice(variables.length).matchAll(/"[^"]*"|'[^']*'|[^\s]+/g)]
   const limpia = (p) => p.replace(/["']/g, '').replace(/\\/g, '/')
-  const ejecutable = limpia(partes.shift() ?? '')
-  if (!/^node(?:\.exe)?$/i.test(path.posix.basename(ejecutable))) return ejecutable
-  const i = partes.findIndex((p) => !p.startsWith('-'))
-  if (i < 0) return ''
-  if (/^["']/.test(partes[i])) return limpia(partes[i])
-  const resto = partes.slice(i).join(' ') // sin comillas y con espacios: hasta el primer .js
-  return limpia(resto.match(/^.*?\.[cm]?js(?=\s|$)/i)?.[0] ?? partes[i])
+  let parte = partes[0]
+  const esNode = /^node(?:\.exe)?$/i.test(path.posix.basename(limpia(parte?.[0] ?? '')))
+  if (esNode) parte = partes.slice(1).find(([p]) => !p.startsWith('-'))
+  if (!parte) return { ruta: '' }
+  const ini = variables.length + parte.index
+  let [texto] = parte
+  // sin comillas y con espacios: hasta el primer .js
+  if (esNode && !/^["']/.test(texto)) texto = /^.*?\.[cm]?js(?=\s|$)/i.exec(command.slice(ini))?.[0] ?? texto
+  return { ruta: limpia(texto), ini, fin: ini + texto.length }
 }
+
+const rutaPropia = (archivo) => path.join(__dirname, 'hooks', archivo).replace(/\\/g, '/')
+const deEsteClon = (command, archivo) => partir(command).ruta.toLowerCase() === rutaPropia(archivo).toLowerCase()
 
 // Propio solo por la ruta (la de este clon, claude-skills/hooks/ o .claude/hooks/): el nombre de archivo no basta.
 function esDelRepo(command, archivo) {
-  const ruta = '/' + rutaDelHook(command).toLowerCase()
-  return ruta === '/' + path.join(__dirname, 'hooks', archivo).replace(/\\/g, '/').toLowerCase() ||
+  const ruta = '/' + partir(command).ruta.toLowerCase()
+  return deEsteClon(command, archivo) ||
     ['claude-skills', '.claude'].some((carpeta) => ruta.endsWith(`/${carpeta}/hooks/${archivo}`))
 }
 
@@ -74,25 +79,34 @@ function instalarHooks({ casa = process.env.USERPROFILE || process.env.HOME, apl
   ajustes.hooks ??= {}
   let cambios = 0
   for (const h of HOOKS) {
-    const comando = `node "${path.join(__dirname, 'hooks', h.archivo).replace(/\\/g, '/')}"`
+    const comando = `node "${rutaPropia(h.archivo)}"`
+    // matchers que ya corren el hook desde este clon: otro registro ahí lo correría dos veces
+    const cubiertos = new Set((ajustes.hooks[h.evento] ?? [])
+      .filter((g) => g.hooks?.some((x) => deEsteClon(x.command, h.archivo))).map((g) => g.matcher ?? ''))
     const eventos = quitar ? Object.keys(ajustes.hooks) : [h.evento]
     for (const evento of eventos) {
       const grupos = ajustes.hooks[evento] ?? []
       ajustes.hooks[evento] = grupos.filter((g) => {
         if (!g.hooks?.length) return true
-        const antes = g.hooks.length
-        g.hooks = g.hooks.filter(({ command }) => {
-          if (!command || (!quitar && command === comando)) return true
-          return !esDelRepo(command, h.archivo)
+        const donde = `${evento}/${g.matcher ?? '*'}`
+        g.hooks = g.hooks.filter((x) => {
+          if (!esDelRepo(x.command, h.archivo) || (!quitar && deEsteClon(x.command, h.archivo))) return true
+          cambios++; console.log(`quita ${donde}: ${x.command}`)
+          if (quitar || cubiertos.has(g.matcher ?? '')) return false
+          // solo cambia la ruta: se conservan variables, argumentos y timeout
+          const { ini, fin } = partir(x.command)
+          x.command = x.command.slice(0, ini) + `"${rutaPropia(h.archivo)}"` + x.command.slice(fin)
+          console.log(`pone ${donde}: ${x.command}`)
+          cubiertos.add(g.matcher ?? '')
+          return true
         })
-        if (g.hooks.length !== antes) { cambios++; console.log(`quita registro de ${h.archivo}`) }
         return g.hooks.length > 0
       })
       if (quitar && grupos.length && !ajustes.hooks[evento].length) delete ajustes.hooks[evento]
     }
     if (quitar) continue
     const grupos = ajustes.hooks[h.evento]
-    if (!grupos.some((g) => g.hooks?.some((x) => x.command === comando))) {
+    if (!grupos.some((g) => g.hooks?.some((x) => deEsteClon(x.command, h.archivo)))) {
       cambios++; console.log(`registra ${h.evento}/${h.matcher ?? '*'}: ${comando}`)
       grupos.push({ matcher: h.matcher, hooks: [{ type: 'command', command: comando, timeout: h.timeout, statusMessage: h.statusMessage }] })
     }

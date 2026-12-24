@@ -48,10 +48,10 @@ test('plan, BOM, respaldos únicos y retirada sin borrar registros ajenos', (t) 
   fs.writeFileSync(archivo, original)
   const antes = foto()
   const plan = correr()
-  assert.match(plan, /hooks: 5 cambio\(s\) \(solo check\)$/)
+  assert.match(plan, /hooks: 4 cambio\(s\) \(solo check\)$/)
   assert.equal(correr(['--check']), plan)
   assert.deepEqual(foto(), antes)
-  assert.match(correr(['--aplicar']), /hooks: 5 cambio\(s\)$/)
+  assert.match(correr(['--aplicar']), /hooks: 4 cambio\(s\)$/)
   const aplicada = foto()
   const leer = (p) => fs.readFileSync(p, 'utf8')
   const instalado = leer(archivo)
@@ -123,7 +123,7 @@ test('reconoce el hook con variables delante: no lo duplica y --quitar lo retira
   fs.mkdirSync(ruta('.claude'))
   const grupo = { hooks: [{ command: 'NC_X=1 B="dos palabras" node C:/v/claude-skills/hooks/bienvenida.cjs' }] }
   fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [grupo] } }))
-  assert.match(correr(['--aplicar']), /quita registro de bienvenida/)
+  assert.match(correr(['--aplicar']), /pone SessionStart\/\*: NC_X=1/)
   assert.equal(fs.readFileSync(archivo, 'utf8').match(/bienvenida\.cjs/g).length, 1)
   fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [grupo] } }))
   correr(['--quitar', '--aplicar'])
@@ -137,4 +137,45 @@ test('si no se puede reemplazar settings.json, no queda el .tmp', (t) => {
   t.mock.method(fs, 'renameSync', () => { throw new Error('EPERM simulado') })
   assert.throws(() => require('./instalar-hooks.cjs').instalarHooks({ casa, aplicar: true }), /EPERM simulado/)
   assert.deepEqual(fs.readdirSync(ruta('.claude')).sort(), ['settings.json', 'settings.json.antes-instalar-hooks'])
+})
+
+const propia = (archivo) => `"${path.join(__dirname, 'hooks', archivo).replace(/\\/g, '/')}"`
+
+test('--aplicar no toca un hook que ya apunta a este clon, con sus variables, argumentos y timeout', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  const mio = { type: 'command', command: `NC_X=1 node ${propia('bienvenida.cjs')} --corto`, timeout: 99 }
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [{ matcher: 'startup', hooks: [mio] }] } }))
+  assert.match(correr(['--aplicar']), /hooks: 3 cambio\(s\)$/)
+  assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks.SessionStart[0], { matcher: 'startup', hooks: [mio] })
+})
+
+test('--aplicar cambia solo la ruta vieja y el plan muestra el comando que quita y el que pone', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  for (const [antes, despues] of [
+    ['NC_X="a b" node "C:/viejo/claude-skills/hooks/bienvenida.cjs" --corto 2', `NC_X="a b" node ${propia('bienvenida.cjs')} --corto 2`],
+    ['node --no-warnings C:\\ruta  vieja\\claude-skills\\hooks\\bienvenida.cjs --x', `node --no-warnings ${propia('bienvenida.cjs')} --x`],
+  ]) {
+    const grupo = { matcher: 'startup', hooks: [{ type: 'command', command: antes, timeout: 99 }] }
+    fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [grupo] } }))
+    const plan = correr()
+    assert.ok(plan.includes(`quita SessionStart/startup: ${antes}\npone SessionStart/startup: ${despues}\n`), plan)
+    correr(['--aplicar'])
+    const [primero] = JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks.SessionStart
+    assert.deepEqual(primero, { matcher: 'startup', hooks: [{ type: 'command', command: despues, timeout: 99 }] })
+    assert.match(correr(['--aplicar']), /hooks: 0 cambio/)
+  }
+})
+
+test('--aplicar retira el registro viejo si el mismo matcher ya corre desde este clon', (t) => {
+  const { ruta, correr } = montar(t)
+  const archivo = ruta('.claude/settings.json')
+  fs.mkdirSync(ruta('.claude'))
+  const aqui = { command: `node ${propia('bienvenida.cjs')}` }, viejo = { command: 'node C:/v/claude-skills/hooks/bienvenida.cjs' }
+  fs.writeFileSync(archivo, JSON.stringify({ hooks: { SessionStart: [{ matcher: 'startup', hooks: [viejo, aqui] }] } }))
+  assert.ok(correr(['--aplicar']).includes(`quita SessionStart/startup: ${viejo.command}`))
+  assert.deepEqual(JSON.parse(fs.readFileSync(archivo, 'utf8')).hooks.SessionStart[0].hooks, [aqui])
 })
