@@ -51,11 +51,14 @@ falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
 3. `nc-equipo.cjs plan --perfil portatil` → corre el plan de cada dueño sin escribir nada. Leerlo.
 4. En un equipo sin skills del repo, bajarlas primero (nc-equipo aún no pasa esta bandera, y el `instalar.cjs --aplicar`
    que propone el doctor no las trae): `node herramientas\claude-skills\instalar.cjs --primera-instalacion` muestra el
-   plan y con `--aplicar` copia todas las skills y agentes del repo, menos lo archivado en `skills-archivo`.
+   plan y con `--aplicar` copia todas las skills y agentes del repo, menos lo archivado en `skills-archivo` de ese
+   equipo y lo listado en `claude-skills/podadas.txt`. **Leer el aviso de podadas antes de aplicar**: sin
+   `podadas.txt`, en un equipo nuevo también bajan las que se podaron en el PC; anotarlas ahí antes de aplicar, o
+   moverlas después a `~/.claude/skills-archivo`.
    Luego `nc-equipo.cjs aplicar --perfil portatil --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en
-   orden, y vuelve a revisar cada pieza. Las skills bajan del repo a `~/.claude` con `claude-skills/instalar.cjs` (las
-   podadas no reviven); `sync.cjs` va al revés (de `~/.claude` al repo) y aquí no hace falta. Si «Skills» avisa «local
-   más nueva o editada», son cambios propios del equipo y nc-equipo se detiene ahí: revisarlos con
+   orden, y vuelve a revisar cada pieza. Aquí `claude-skills/instalar.cjs` solo pone al día las skills ya instaladas;
+   `sync.cjs` va al revés (de `~/.claude` al repo) y no hace falta. Si «Skills» avisa «local más nueva o editada», son
+   cambios propios del equipo y nc-equipo se detiene ahí: revisarlos con
    `node herramientas\claude-skills\sync.cjs --check` o aplicar el resto con `--solo` sin `skills`.
    Siempre con `--perfil portatil` hasta que exista `nc-memoria/.nc-equipo`: sin él, nc-equipo toma «pc» en Windows y
    registraría el portátil en nc-memoria como el PC.
