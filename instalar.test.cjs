@@ -4,12 +4,23 @@ const assert = require('node:assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const { execFileSync } = require('child_process')
 const { instalar } = require('./instalar.cjs')
+
+const commit = (repo) => {
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=p', '-c', 'user.email=p@p', '-c', 'core.autocrlf=false', ...a], { cwd: repo })
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'x')
+}
 
 function montar() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'instalar-'))
   const repo = path.join(raiz, 'repo'), casa = path.join(raiz, 'casa')
   const poner = (p, t) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t) }
+  // v1 queda en el historial: una copia local igual a ella es «vieja» y se reemplaza
+  poner(path.join(repo, 'skills/viaje/SKILL.md'), 'viaje v1')
+  poner(path.join(repo, 'agents/revisor.md'), 'revisor v1')
+  poner(path.join(repo, 'CLAUDE.md'), 'claude v1')
+  commit(repo)
   poner(path.join(repo, 'skills/viaje/SKILL.md'), 'viaje v2')
   poner(path.join(repo, 'skills/viaje/scripts/a.cjs'), 'a v2')
   poner(path.join(repo, 'skills/viaje/__pycache__/x.pyc'), 'basura')
@@ -17,15 +28,13 @@ function montar() {
   poner(path.join(repo, 'skills/grill-me/SKILL.md'), 'grill') // nueva: en el repo, no instalada
   poner(path.join(repo, 'agents/revisor.md'), 'revisor v2')
   poner(path.join(repo, 'CLAUDE.md'), 'claude v2')
+  commit(repo)
   poner(path.join(casa, '.claude/skills/viaje/SKILL.md'), 'viaje v1')
   poner(path.join(casa, '.claude/skills/viaje/solo-local.md'), 'mío')
   poner(path.join(casa, '.claude/skills/terceros/SKILL.md'), 'ajena')
   poner(path.join(casa, '.claude/skills-archivo/antes-x/seo/SKILL.md'), 'seo viejo')
   poner(path.join(casa, '.claude/agents/revisor.md'), 'revisor v1')
   poner(path.join(casa, '.claude/CLAUDE.md'), 'claude v1')
-  // las copias locales son más viejas que el repo
-  const viejo = new Date(Date.now() - 86_400_000)
-  for (const f of ['skills/viaje/SKILL.md', 'agents/revisor.md', 'CLAUDE.md']) fs.utimesSync(path.join(casa, '.claude', f), viejo, viejo)
   const leer = (f) => fs.readFileSync(path.join(casa, '.claude', f), 'utf8')
   const correr = (...argv) => instalar({ repo, casa, argv })
   return { raiz, repo, casa, leer, correr }
@@ -86,8 +95,8 @@ test('el primer respaldo es sagrado: un cambio posterior va a otra copia con fec
   const m = montar()
   m.correr('--aplicar')
   const f = path.join(m.casa, '.claude/skills/viaje/SKILL.md')
-  fs.writeFileSync(f, 'viaje v3 local'); fs.utimesSync(f, new Date(0), new Date(0)) // vieja: se pisa
-  m.correr('--aplicar')
+  fs.writeFileSync(f, 'viaje v3 local')
+  m.correr('--aplicar', '--forzar')
   const dir = path.join(m.casa, '.claude/respaldo-instalar/skills/viaje')
   assert.equal(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'), 'viaje v1')
   const otras = fs.readdirSync(dir).filter((x) => x.startsWith('SKILL.md.'))
@@ -104,14 +113,14 @@ test('--nuevas baja una del repo; rechaza las archivadas y las que no existen', 
   assert.equal(m.correr('--nuevas', 'no-existe').codigo, 2)
 })
 
-test('una copia local más nueva no se pisa sin --forzar', () => {
+test('una edición propia no se pisa sin --forzar, aunque su fecha sea vieja', () => {
   const m = montar()
   const f = path.join(m.casa, '.claude/skills/viaje/SKILL.md')
-  const futuro = new Date(Date.now() + 86_400_000)
-  fs.utimesSync(f, futuro, futuro)
+  fs.writeFileSync(f, 'viaje v1\nmi edición sin subir')
+  fs.utimesSync(f, new Date(0), new Date(0))
   const r = m.correr('--aplicar')
   assert.equal(r.codigo, 1)
-  assert.equal(m.leer('skills/viaje/SKILL.md'), 'viaje v1')
+  assert.equal(m.leer('skills/viaje/SKILL.md'), 'viaje v1\nmi edición sin subir')
   assert.match(r.lineas.join('\n'), /local más nueva/)
   assert.equal(m.correr('--check').codigo, 1)
   assert.equal(m.correr('--aplicar', '--forzar').codigo, 0)
@@ -159,21 +168,6 @@ test('archivadas con fecha, anidadas o por name: del frontmatter no reviven', ()
   }
 })
 
-test('con git: una edición local posterior al último commit no se pisa aunque el archivo del repo sea más nuevo', () => {
-  const m = montar()
-  const { execFileSync } = require('child_process')
-  const git = (...a) => execFileSync('git', a, { cwd: m.repo, env: { ...process.env, GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' } })
-  git('init', '-q'); git('-c', 'user.name=p', '-c', 'user.email=p@p', 'add', '.'); git('-c', 'user.name=p', '-c', 'user.email=p@p', 'commit', '-qm', 'x')
-  // clon recién hecho: el archivo del repo tiene fecha de hoy; la copia local se editó ayer, después del commit
-  const local = path.join(m.casa, '.claude/skills/viaje/SKILL.md')
-  fs.writeFileSync(local, 'viaje editada en local sin subir')
-  const ayer = new Date(Date.now() - 86_400_000)
-  fs.utimesSync(local, ayer, ayer)
-  const r = m.correr('--aplicar')
-  assert.equal(r.codigo, 1)
-  assert.equal(m.leer('skills/viaje/SKILL.md'), 'viaje editada en local sin subir')
-})
-
 test('--nuevas sin valor y argumentos sueltos salen 2', () => {
   const m = montar()
   assert.equal(m.correr('--nuevas').codigo, 2)
@@ -185,7 +179,79 @@ test('el respaldo con fecha no se duplica si el contenido ya está respaldado', 
   const m = montar()
   m.correr('--aplicar')
   const f = path.join(m.casa, '.claude/skills/viaje/SKILL.md')
-  for (let i = 0; i < 2; i++) { fs.writeFileSync(f, 'v3'); fs.utimesSync(f, new Date(0), new Date(0)); m.correr('--aplicar') }
+  for (let i = 0; i < 2; i++) { fs.writeFileSync(f, 'v3'); m.correr('--aplicar', '--forzar') }
   const dir = path.join(m.casa, '.claude/respaldo-instalar/skills/viaje')
   assert.equal(fs.readdirSync(dir).filter((x) => x.startsWith('SKILL.md.')).length, 1)
+})
+
+test('CRLF contra LF es igual: no copia ni salta, y --check sale 0', () => {
+  const m = montar()
+  fs.writeFileSync(path.join(m.repo, 'skills/viaje/SKILL.md'), 'uno\r\ndos\r\n') // clon con autocrlf
+  const f = path.join(m.casa, '.claude/skills/viaje/SKILL.md')
+  m.correr('--aplicar')
+  fs.writeFileSync(f, 'uno\ndos\n')
+  const r = m.correr('--check')
+  assert.equal(r.codigo, 0, r.lineas.join('\n'))
+  assert.match(r.lineas.join('\n'), /^0 archivo\(s\) por copiar, 0 saltado/m)
+})
+
+test('una versión vieja del historial se reemplaza aunque su fecha sea nueva', () => {
+  const m = montar() // las copias v1 se acaban de escribir: son más nuevas que el último commit
+  const futuro = new Date(Date.now() + 86_400_000)
+  fs.utimesSync(path.join(m.casa, '.claude/skills/viaje/SKILL.md'), futuro, futuro)
+  assert.equal(m.correr('--aplicar').codigo, 0)
+  assert.equal(m.leer('skills/viaje/SKILL.md'), 'viaje v2')
+})
+
+test('equipo limpio: avisa, --check sale 1 y --primera-instalacion baja todo menos las archivadas', () => {
+  const m = montar()
+  fs.rmSync(path.join(m.casa, '.claude/skills'), { recursive: true })
+  fs.rmSync(path.join(m.casa, '.claude/agents'), { recursive: true })
+  fs.writeFileSync(path.join(m.casa, '.claude/CLAUDE.md'), 'claude v2')
+  const r = m.correr('--check')
+  assert.equal(r.codigo, 1)
+  assert.match(r.lineas.join('\n'), /--primera-instalacion/)
+  assert.match(r.lineas.join('\n'), /no instalado: agents\/revisor\.md/)
+  assert.match(r.lineas.join('\n'), /sin instalar: 2 skill\(s\), 1 agente/)
+  assert.equal(m.correr('--primera-instalacion', '--aplicar').codigo, 0)
+  assert.equal(m.leer('skills/viaje/SKILL.md'), 'viaje v2')
+  assert.equal(m.leer('skills/grill-me/SKILL.md'), 'grill')
+  assert.equal(m.leer('agents/revisor.md'), 'revisor v2')
+  assert.ok(!fs.existsSync(path.join(m.casa, '.claude/skills/seo')), 'la podada no revive')
+  assert.equal(m.correr('--check').codigo, 0)
+})
+
+test('si falla una copia: no queda el .instalar-tmp y se informa lo ya copiado', (t) => {
+  const m = montar()
+  const renombrar = fs.renameSync
+  t.mock.method(fs, 'renameSync', (de, a) => {
+    if (a.endsWith('revisor.md')) throw new Error('EPERM simulado')
+    renombrar(de, a)
+  })
+  const r = m.correr('--aplicar')
+  assert.equal(r.codigo, 2)
+  assert.match(r.lineas.join('\n'), /reemplaza skills\/viaje\/SKILL\.md/)
+  assert.match(r.lineas.join('\n'), /ERROR: .*revisor\.md: EPERM simulado\n2 archivo\(s\) ya copiados/)
+  assert.ok(!fs.existsSync(path.join(m.casa, '.claude/agents/revisor.md.instalar-tmp')))
+  assert.equal(m.leer('agents/revisor.md'), 'revisor v1')
+})
+
+test('una skill que es unión a otra carpeta se avisa y no se escribe', () => {
+  const m = montar()
+  const fuera = path.join(m.raiz, 'fuera'), skill = path.join(m.casa, '.claude/skills/viaje')
+  fs.renameSync(skill, fuera)
+  fs.symlinkSync(fuera, skill, 'junction')
+  const r = m.correr('--aplicar')
+  assert.match(r.lineas.join('\n'), /unión a otra carpeta/)
+  assert.equal(fs.readFileSync(path.join(fuera, 'SKILL.md'), 'utf8'), 'viaje v1')
+  assert.ok(!fs.existsSync(path.join(fuera, 'scripts')))
+  assert.equal(m.correr('--check').codigo, 1)
+})
+
+test('Windows: la letra de unidad en minúscula no parece otro clon', { skip: process.platform !== 'win32' }, () => {
+  const m = montar()
+  fs.rmSync(path.join(m.casa, '.claude/skills'), { recursive: true })
+  fs.symlinkSync(path.join(m.repo, 'skills'), path.join(m.casa, '.claude/skills'), 'junction')
+  const repo = m.repo[0].toLowerCase() + m.repo.slice(1)
+  assert.match(instalar({ repo, casa: m.casa, argv: ['--check'] }).lineas.join('\n'), /ok, enlazado/)
 })

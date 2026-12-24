@@ -4,19 +4,23 @@
 //   node instalar.cjs --check         -> como el plan, pero sale 1 si algo difiere (lo usa nc-equipo doctor)
 //   node instalar.cjs --aplicar       -> copia, con respaldo previo de cada archivo que pisa
 //   --nuevas a,b                      -> baja además estas skills del repo que aún no están en ~/.claude/skills
-//   --forzar                          -> pisa también los archivos locales más nuevos que el repo (con respaldo)
+//   --primera-instalacion             -> equipo nuevo: baja todas las skills y agentes del repo (menos las archivadas)
+//   --forzar                          -> pisa también los archivos con cambios propios (con respaldo)
+// Compara como sync.cjs (clasificarInstalados): iguales salvo CRLF no se tocan, una versión vieja del historial se
+// reemplaza y un cambio propio no se pisa. Necesita que el repo sea un clon git con su historial.
 // Reglas: solo toca las skills del repo que YA están instaladas (las podadas no reviven), nunca skills-archivo ni
 // skills de terceros, no borra archivos locales que el repo no tenga. Si ~/.claude/skills es un enlace al repo
-// (nube), no hay nada que copiar. Las skills no se quitan desde aquí: se archivan a mano en skills-archivo.
+// (nube), no hay nada que copiar. No escribe a través de una unión a otra carpeta. Las skills no se quitan desde aquí: se archivan a mano en skills-archivo.
 const fs = require('fs')
 const path = require('path')
-const { spawnSync } = require('child_process')
+const { clasificarInstalados } = require('./sync.cjs')
 
 const AGENTES_PROPIOS = ['implementador', 'mantenedor', 'revisor', 'redactor-cliente',
   'verificador-visual', 'portador', 'disenador-landing', 'auditor-tells'] // la misma lista que sync.cjs
 const basura = (f) => f === '__pycache__' || f.endsWith('.pyc')
 const existe = (p) => fs.existsSync(p)
 const enlace = (p) => { try { return fs.lstatSync(p).isSymbolicLink() } catch { return false } } // Node ve las junctions como enlace
+const real = (p) => fs.realpathSync.native(p) // native: en Windows iguala la letra de unidad y las mayúsculas
 const iguales = (a, b) => existe(b) && fs.readFileSync(a).equals(fs.readFileSync(b))
 
 function archivos(dir, rel = '') {
@@ -30,12 +34,13 @@ function archivos(dir, rel = '') {
 /** Devuelve { codigo, lineas }. No imprime ni sale: lo hace el CLI de abajo (y las pruebas lo llaman directo). */
 function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.env.HOME, argv = [], ahora = new Date() } = {}) {
   const lineas = [], decir = (s) => lineas.push(s)
-  const desconocidas = argv.filter((a, i) => argv[i - 1] === '--nuevas' ? a.startsWith('--') : !['--aplicar', '--check', '--dry-run', '--forzar', '--nuevas'].includes(a))
+  const desconocidas = argv.filter((a, i) => argv[i - 1] === '--nuevas' ? a.startsWith('--') : !['--aplicar', '--check', '--dry-run', '--forzar', '--nuevas', '--primera-instalacion'].includes(a))
   const sinValor = argv.includes('--nuevas') && !(argv[argv.indexOf('--nuevas') + 1] ?? '').trim()
   if (desconocidas.length || sinValor || (argv.includes('--aplicar') && (argv.includes('--check') || argv.includes('--dry-run')))) {
-    return { codigo: 2, lineas: ['uso: node instalar.cjs [--dry-run | --check | --aplicar] [--nuevas a,b] [--forzar]'] }
+    return { codigo: 2, lineas: ['uso: node instalar.cjs [--dry-run | --check | --aplicar] [--nuevas a,b] [--primera-instalacion] [--forzar]'] }
   }
   const aplicar = argv.includes('--aplicar'), check = argv.includes('--check'), forzar = argv.includes('--forzar')
+  const primera = argv.includes('--primera-instalacion')
   const iNuevas = argv.indexOf('--nuevas')
   const nuevas = iNuevas >= 0 ? String(argv[iNuevas + 1] ?? '').split(',').map((s) => s.trim()).filter(Boolean) : []
   const claude = path.join(casa, '.claude')
@@ -70,16 +75,18 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
   // pares [origen en el repo, destino en ~/.claude, etiqueta]
   const pares = []
   const skillsEnlazadas = enlace(destSkills), agentesEnlazados = enlace(destAgentes)
-  let enlaceAjeno = false
+  let enlaceAjeno = false, limpio = false, sinSkills = 0, sinAgentes = 0
   if (skillsEnlazadas) {
-    const real = fs.realpathSync(destSkills)
-    if (real === fs.realpathSync(path.join(repo, 'skills'))) decir(`ok, enlazado: ${destSkills} apunta a ${real} (no hay nada que copiar)`)
-    else { enlaceAjeno = true; decir(`OJO enlazado a otro clon: ${destSkills} apunta a ${real}, no a este repo (no se copia nada)`) }
+    const destino = real(destSkills)
+    if (destino === real(path.join(repo, 'skills'))) decir(`ok, enlazado: ${destSkills} apunta a ${destino} (no hay nada que copiar)`)
+    else { enlaceAjeno = true; decir(`OJO enlazado a otro clon: ${destSkills} apunta a ${destino}, no a este repo (no se copia nada)`) }
   }
   else {
     const instaladas = existe(destSkills) ? fs.readdirSync(destSkills) : []
+    limpio = !primera && !nuevas.length && !delRepo.some((s) => instaladas.includes(s))
     for (const s of delRepo) {
-      if (!instaladas.includes(s) && !nuevas.includes(s)) {
+      if (!instaladas.includes(s) && !nuevas.includes(s) && (!primera || archivada(s))) {
+        if (!archivada(s)) sinSkills++
         decir(`  no instalada: ${s}${archivada(s) ? ' (archivada en la poda; no se revive)' : ' (usa --nuevas ' + s + ' para bajarla)'}`)
         continue
       }
@@ -87,42 +94,63 @@ function instalar({ repo = __dirname, casa = process.env.USERPROFILE || process.
     }
   }
   if (agentesEnlazados) {
-    if (existe(path.join(repo, 'agents')) && fs.realpathSync(destAgentes) === fs.realpathSync(path.join(repo, 'agents'))) decir(`ok, enlazado: ${destAgentes}`)
-    else { enlaceAjeno = true; decir(`OJO enlazado a otro clon: ${destAgentes} apunta a ${fs.realpathSync(destAgentes)}`) }
+    if (existe(path.join(repo, 'agents')) && real(destAgentes) === real(path.join(repo, 'agents'))) decir(`ok, enlazado: ${destAgentes}`)
+    else { enlaceAjeno = true; decir(`OJO enlazado a otro clon: ${destAgentes} apunta a ${real(destAgentes)}`) }
   }
   else for (const a of AGENTES_PROPIOS) {
     const o = path.join(repo, 'agents', a + '.md'), d = path.join(destAgentes, a + '.md')
-    if (existe(o) && existe(d)) pares.push([o, d, `agents/${a}.md`])
+    if (!existe(o)) continue
+    if (existe(d) || primera) pares.push([o, d, `agents/${a}.md`])
+    else { sinAgentes++; decir(`  no instalado: agents/${a}.md (usa --primera-instalacion)`) }
   }
-  if (existe(path.join(repo, 'CLAUDE.md')) && !enlace(path.join(claude, 'CLAUDE.md'))) pares.push([path.join(repo, 'CLAUDE.md'), path.join(claude, 'CLAUDE.md'), 'CLAUDE.md'])
+  if (limpio) decir('OJO este equipo no tiene ninguna skill del repo. Primera instalación: node instalar.cjs --primera-instalacion (plan) y luego con --aplicar')
+  if (existe(path.join(repo, 'CLAUDE.md'))) pares.push([path.join(repo, 'CLAUDE.md'), path.join(claude, 'CLAUDE.md'), 'CLAUDE.md'])
 
-  const fechas = fechasGit(repo)
+  const clases = new Map(clasificarInstalados(claude, repo).archivos.map((a) => [a.instalado, a.clase]))
+  // unión o enlace entre ~/.claude y el archivo: escribir ahí caería en otra carpeta
+  const unionEn = (d) => { for (let p = d; p !== claude; p = path.dirname(p)) if (enlace(p)) return p }
+  const uniones = new Set()
   let copiar = 0, saltados = 0
   for (const [o, d, etiqueta] of pares) {
-    if (iguales(o, d)) continue
-    // «más nueva» = la copia local cambió después del último commit que tocó ese archivo en el repo (fecha de archivo
-    // del repo si no es git). La fecha de archivo del repo sola miente tras un clon nuevo o un pull.
-    const refRepo = fechas.get(path.relative(repo, o).split(path.sep).join('/')) ?? fs.statSync(o).mtimeMs
-    const localMasNueva = existe(d) && fs.statSync(d).mtimeMs > refRepo
-    if (localMasNueva && !forzar) {
+    // sin clasificar (p. ej. una skill instalada sin SKILL.md): si difiere, cuenta como cambio propio
+    const clase = !existe(d) ? 'nueva' : iguales(o, d) ? 'igual' : clases.get(d) ?? 'propio'
+    if (clase === 'igual') continue
+    const union = unionEn(d)
+    if (union) {
+      if (!uniones.has(union)) decir(`  OJO unión a otra carpeta, no escribo a través de ella: ${union} -> ${fs.readlinkSync(union)}`)
+      uniones.add(union)
+      enlaceAjeno = true
+      continue
+    }
+    if (clase === 'propio' && !forzar) {
       saltados++
-      decir(`  OJO local más nueva, no la piso: ${etiqueta} (súbela con node sync.cjs o usa --forzar)`)
+      // nc-equipo reconoce «local más nueva» para proponer sync.cjs en vez de volver a bajar
+      decir(`  OJO local más nueva o editada, no la piso: ${etiqueta} (súbela con node sync.cjs o usa --forzar)`)
       continue
     }
     copiar++
-    decir(`  ${existe(d) ? 'reemplaza' : 'nueva    '} ${etiqueta}`)
+    decir(`  ${clase === 'nueva' ? 'nueva    ' : 'reemplaza'} ${etiqueta}`)
     if (!aplicar) continue
-    if (existe(d)) respaldar(d, path.join(respaldo, etiqueta), sello)
-    fs.mkdirSync(path.dirname(d), { recursive: true })
     const tmp = d + '.instalar-tmp'
-    fs.copyFileSync(o, tmp)
-    fs.renameSync(tmp, d)
-    if (!iguales(o, d)) return { codigo: 2, lineas: [...lineas, `ERROR: ${d} no quedó igual al repo; respaldo en ${path.join(respaldo, etiqueta)}`] }
+    try {
+      if (existe(d)) respaldar(d, path.join(respaldo, etiqueta), sello)
+      fs.mkdirSync(path.dirname(d), { recursive: true })
+      fs.copyFileSync(o, tmp)
+      fs.renameSync(tmp, d)
+      if (!iguales(o, d)) throw new Error(`no quedó igual al repo; respaldo en ${path.join(respaldo, etiqueta)}`)
+    } catch (e) {
+      decir(`ERROR: ${d}: ${e.message}`)
+      decir(`${copiar - 1} archivo(s) ya copiados antes del fallo (los de arriba, menos este) · respaldo en ${respaldo}`)
+      return { codigo: 2, lineas }
+    } finally {
+      fs.rmSync(tmp, { force: true })
+    }
   }
   const modo = aplicar ? 'copiados' : 'por copiar'
-  decir(`${copiar} archivo(s) ${modo}, ${saltados} saltado(s) por ser más nuevos en local${aplicar && copiar ? ` · respaldo en ${respaldo}` : ''}`)
-  if (!aplicar && copiar) decir(check ? 'difiere del repo' : 'plan: nada escrito. Para copiar: node instalar.cjs --aplicar')
-  const codigo = check ? (copiar || saltados || enlaceAjeno ? 1 : 0) : aplicar && saltados ? 1 : 0
+  const faltan = sinSkills || sinAgentes ? ` · sin instalar: ${sinSkills} skill(s), ${sinAgentes} agente(s)` : ''
+  decir(`${copiar} archivo(s) ${modo}, ${saltados} saltado(s) por tener cambios locales${faltan}${aplicar && copiar ? ` · respaldo en ${respaldo}` : ''}`)
+  if (!aplicar && copiar) decir(check ? 'difiere del repo' : `plan: nada escrito. Para copiar: node instalar.cjs${primera ? ' --primera-instalacion' : ''} --aplicar`)
+  const codigo = check ? (copiar || saltados || enlaceAjeno || limpio ? 1 : 0) : aplicar && saltados ? 1 : 0
   return { codigo, lineas }
 }
 
@@ -134,19 +162,6 @@ function respaldar(actual, destino, sello) {
   // ya respaldado igual (la primera o una con fecha): no se repite
   if (fs.readdirSync(path.dirname(destino)).some((f) => (f === base || f.startsWith(base + '.')) && bytes.equals(fs.readFileSync(path.join(path.dirname(destino), f))))) return
   fs.copyFileSync(actual, `${destino}.${sello}`, fs.constants.COPYFILE_EXCL)
-}
-
-/** Fecha (ms) del último commit de la rama actual que tocó cada archivo; vacío si el repo no es git o git falla. */
-function fechasGit(repo) {
-  const r = spawnSync('git', ['log', '--first-parent', '--format=@%ct', '--name-only', '--', 'skills', 'agents', 'CLAUDE.md'], { cwd: repo, encoding: 'utf8', timeout: 30_000, maxBuffer: 64 * 1024 * 1024, windowsHide: true })
-  const fechas = new Map()
-  if (r.status !== 0) return fechas
-  let t = 0
-  for (const l of r.stdout.split(/\r?\n/)) {
-    if (l.startsWith('@')) t = Number(l.slice(1)) * 1000
-    else if (l && !fechas.has(l)) fechas.set(l, t)
-  }
-  return fechas
 }
 
 module.exports = { instalar }
