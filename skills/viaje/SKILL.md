@@ -38,18 +38,25 @@ Checklist — cada punto se marca solo si se verificó, no por darlo por hecho:
 El equipo se pone como el PC con `nc-equipo` (nc-herramientas, `equipo/nc-equipo.cjs`): un solo comando dice qué
 falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
 
-1. Clonar `nc-workspace` con `herramientas/claude-skills`, `herramientas/nc-herramientas` y `propios/N Coterminal`
-   (dueño de los hooks y el arranque de Milo, la barra de Codex y el hook de NCT2). Requisitos: Node 24, Git, gh y
+1. En la carpeta `nc-workspace` del equipo, clonar en este orden y con historial (sin `--depth`, `instalar.cjs` lo
+   lee): `nc-herramientas` **como** `herramientas`, `claude-skills` dentro (`herramientas\claude-skills`) y
+   N-Coterminal en `propios\N Coterminal` (dueño de los hooks y el arranque de Milo, la barra de Codex y el hook de
+   NCT2). Requisitos: Node 24, Git, gh y
    Python, del kit winget del equipo. Para `milo-arranque`, construir Milo antes (`node construir.ts` en
    `milo/escritorio`); sin el `.exe`, el doctor lo marca «falta» con ese mismo comando.
-2. `node herramientas\nc-herramientas\equipo\nc-equipo.cjs doctor --perfil portatil` → lista de piezas con ✔ / ! / ✘
-   y, en cada una que falta, el comando exacto que la arregla.
+2. Desde `nc-workspace`: `node herramientas\equipo\nc-equipo.cjs doctor --perfil portatil` → lista de piezas con
+   ✔ / ! / ✘ y, en cada una que falta, el comando que la arregla.
    Si el workspace no está en `~/nc-workspace`, poner antes `NC_WORKSPACE` (y `NC_COTERMINAL` si el clon de
    N-Coterminal no está en `propios/N Coterminal` ni en `propios/N-Coterminal`).
 3. `nc-equipo.cjs plan --perfil portatil` → corre el plan de cada dueño sin escribir nada. Leerlo.
-4. `nc-equipo.cjs aplicar --perfil portatil --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en orden, y vuelve a
-   revisar cada pieza. Las skills bajan del repo a `~/.claude` con `claude-skills/instalar.cjs` (las podadas no reviven);
-   **no** correr `sync.cjs` antes: va al revés (de `~/.claude` al repo) y revertiría lo bajado.
+4. En un equipo sin skills del repo, bajarlas primero (nc-equipo aún no pasa esta bandera, y el `instalar.cjs --aplicar`
+   que propone el doctor no las trae): `node herramientas\claude-skills\instalar.cjs --primera-instalacion` muestra el
+   plan y con `--aplicar` copia todas las skills y agentes del repo, menos lo archivado en `skills-archivo`.
+   Luego `nc-equipo.cjs aplicar --perfil portatil --solo skills,skills-clis,hooks-skills,…` → aplica solo lo elegido, en
+   orden, y vuelve a revisar cada pieza. Las skills bajan del repo a `~/.claude` con `claude-skills/instalar.cjs` (las
+   podadas no reviven); `sync.cjs` va al revés (de `~/.claude` al repo) y aquí no hace falta. Si «Skills» avisa «local
+   más nueva o editada», son cambios propios del equipo y nc-equipo se detiene ahí: revisarlos con
+   `node herramientas\claude-skills\sync.cjs --check` o aplicar el resto con `--solo` sin `skills`.
    Siempre con `--perfil portatil` hasta que exista `nc-memoria/.nc-equipo`: sin él, nc-equipo toma «pc» en Windows y
    registraría el portátil en nc-memoria como el PC.
 5. `nc-equipo.cjs llevar` → lo que no viaja por git (token de Milo, `.nc-toque`, datos de N-Coterminal v0.2). Cada
@@ -77,8 +84,9 @@ falta y llama al instalador de cada dueño. Nada se copia ni se enlaza a mano.
 
 1. `git pull` en **todos** los clones tocados. Verificar con `git log
    --oneline -3` que aparecen los commits del viaje. En `claude-skills`, tras
-   el pull: `node instalar.cjs --aplicar` (repo → `~/.claude`) **antes** de
-   cualquier `sync.cjs`, o las copias viejas del PC revierten lo del viaje.
+   el pull: `node instalar.cjs --aplicar` (repo → `~/.claude`) para que el PC
+   reciba lo del viaje; lo que salte por cambios propios del PC se revisa con
+   `node sync.cjs --check`.
 2. Ejecutar `RETORNO.md` **en orden**, marcando cada punto `[x]` solo tras
    verificarlo en disco (no basta con que "debería estar").
 3. `/cosecha` de las sesiones del portátil que no se cosecharon en el
