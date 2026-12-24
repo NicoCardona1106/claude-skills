@@ -12,7 +12,7 @@ const MEM = path.join(WS, 'nc-memoria', 'hechos', 'legado')
 const MAPA = {
   'hub-crm-privado.md': ['propios/hub-crm'],
   'nivalpulse-app.md': ['propios/npersonal'],
-  'panel-agentico.md': ['propios/N Coterminal'],
+  'panel-agentico.md': ['propios/N Coterminal', 'propios/N-Coterminal'], // PC y nube
   'agentkit-core-propio.md': ['ideas/whatsapp-agentkit'],
   'co-axis-parking-maxxcontrol.md': ['sociedad/co-axis/coaxis-parking/panel-agentes', 'sociedad/co-axis/coaxis-parking/parking-agent-builder'],
   'reflexcam-sociedad.md': ['sociedad/reflexcam/codigo'],
@@ -45,16 +45,44 @@ for (const [archivo, repos] of Object.entries(MAPA)) {
 const EXTRA = ['propios/documentos-nicolas', 'propios/nconvertir', 'sociedad/reflexcam/documentos', 'nc-memoria',
   'herramientas/nc-contexto', 'sociedad/co-axis/coaxis-parking/landing']
 const sinSubir = []
+const sinFetch = []
+const hora = 60 * 60 * 1000
+const ahora = Date.now()
 for (const repo of new Set([...Object.values(MAPA).flat(), ...EXTRA])) {
   const dir = path.join(WS, repo)
-  if (!fs.existsSync(path.join(dir, '.git'))) continue
+  const metadata = path.join(dir, '.git')
+  if (!fs.existsSync(metadata)) continue
   try {
-    const st = execFileSync('git', ['-C', dir, 'status', '--porcelain', '-b'], { encoding: 'utf8', timeout: 3000 }).split('\n')
+    const fetchHead = fs.statSync(metadata).isDirectory() ? path.join(metadata, 'FETCH_HEAD')
+      : execFileSync('git', ['-C', dir, 'rev-parse', '--path-format=absolute', '--git-path', 'FETCH_HEAD'],
+        { encoding: 'utf8', timeout: 3000 }).trim()
+    const fecha = fs.statSync(fetchHead, { throwIfNoEntry: false })
+    const horas = fecha ? (ahora - fecha.mtimeMs) / hora : Infinity
+    if (horas > 24) {
+      sinFetch.push(`${repo} (${fecha ? `${Math.floor(horas / 24)} d` : 'nunca'})`)
+    }
+  } catch { /* metadatos inaccesibles: no bloquear el arranque */ }
+  try {
+    const st = execFileSync('git', ['--no-optional-locks', '-C', dir, 'status', '--porcelain', '-b'],
+      { encoding: 'utf8', timeout: 3000 }).split('\n')
     const adelante = (st[0].match(/ahead (\d+)/) || [])[1]
     const cambios = st.slice(1).filter(Boolean).length
     if (adelante || cambios) sinSubir.push(`${repo}: ${cambios} archivo(s) sin commit${adelante ? `, ${adelante} commit(s) sin push` : ''}`)
   } catch { /* no bloquear el arranque */ }
 }
+if (sinFetch.length) console.log('REFERENCIAS DE ORIGIN SIN FETCH (haz git fetch antes de afirmar el estado de estos repos): ' + sinFetch.join(', '))
+
+try {
+  // dentro del try: si el hook corre desde una copia sin sync.cjs al lado, avisa y no tumba el arranque
+  const { archivos } = require('../sync.cjs').clasificarInstalados()
+  const viejos = archivos.filter(({ clase }) => clase === 'viejo').length
+  if (viejos) {
+    console.log(`SKILLS DESACTUALIZADAS: ${viejos} archivos de ~/.claude son versiones viejas del repo claude-skills; correr \`node sync.cjs --actualizar-instalado\``)
+  }
+} catch (error) {
+  console.log(`No se pudo revisar la versión de las skills instaladas: ${error.message}`)
+}
+
 if (sinSubir.length) {
   console.log('REPOS SIN SUBIR (proponer commit y push a Nicolas antes de seguir; worktrees de temporales/ no cuentan):\n- ' + sinSubir.join('\n- '))
 }
