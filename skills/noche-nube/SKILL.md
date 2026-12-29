@@ -65,7 +65,7 @@ carpeta) hace esto:
 ```bash
 S=/c/Windows/System32/OpenSSH/ssh.exe   # en el portátil: el ssh de Git Bash no habla con el agente de Windows
 for f in PROMPT-n-*.txt; do $S nube "cat > ~/nc-workspace/temporales/$f" < "$f"; done   # un PROMPT-n-<frente>.txt por frente
-for s in cola-noche.sh vigia-noche.sh; do $S nube "cat > ~/nc-workspace/temporales/$s && chmod +x ~/nc-workspace/temporales/$s" < ~/.claude/skills/noche-nube/$s; done
+for s in cola-noche.sh vigia-noche.sh; do $S nube "tr -d '\r' > ~/nc-workspace/temporales/$s && chmod +x ~/nc-workspace/temporales/$s" < ~/.claude/skills/noche-nube/$s; done
 $S nube 'systemd-run --user --unit=cola-noche-<AAAA-MM-DD> -p MemoryMax=200M bash ~/nc-workspace/temporales/cola-noche.sh <AAAA-MM-DD> "<frente1> <frente2> …"'
 ```
 - Antes, mira `systemctl --user is-active cola-noche-<fecha>`: si ya hay una cola esa noche, **no abras otra**.
