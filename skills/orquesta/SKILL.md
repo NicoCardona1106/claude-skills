@@ -205,6 +205,9 @@ Desde N-Coterminal: `node herramientas/delegar.cjs <agy|codex> "tarea"
   lleva al menos un comando que sale 0 cuando la tarea está bien y un caso de error o
   borde; lo que solo juzga un humano (aspecto, tono) va aparte como revisión
   del director o de Nicolas, no como criterio que el agente se autocertifica.
+- **Si la tarea publica algo**, ACEPTACIÓN lleva además «PRUEBA DESDE EL PAQUETE O PRODUCCIÓN»: un instalador, APK o
+  paquete se abre y se prueba ANTES de publicarlo; un despliegue, justo después, con usuario de pruebas. Se repite el caso
+  principal; la carpeta de desarrollo no cuenta. Si no se pudo, va como ❌ pendiente. Publicar sigue pidiendo el OK de Nicolas.
 - **Límites**, además de los 4 campos. Se copia textual la línea que toque:
   - *Investigar, buscar o leer documentos:* «Lecturas acotadas: busca con términos precisos y abre solo la sección que
     necesitas; amplía solo si la primera mirada no basta. Quien te lee solo ve tu informe: lo que encontraste y no

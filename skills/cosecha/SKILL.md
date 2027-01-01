@@ -25,6 +25,15 @@ Relee la sesión completa en silencio marcando 5 señales:
 4. Explicaciones de Nicolas sobre su razonamiento o contexto de negocio
 5. Workflows paso a paso que se descubrieron o definieron
 
+SEMANA.md no se lee entera: mira solo lo que cambió desde que empezó la sesión (Bash, desde `nc-workspace`). Pon siempre
+fecha y hora; si no sabes la hora, usa las 00:00 de ese día. Comprueba que «Base» sea anterior al inicio. `<` es lo que
+había y `>` lo que hay. Sirve para dejar SEMANA al día y ver qué quedó viejo; lo de otras sesiones no es candidato si no
+lo comprobaste en esta.
+
+```
+b=$(git -C nc-memoria rev-list -1 --before="AAAA-MM-DD HH:MM" HEAD); git -C nc-memoria log -1 --format='Base: %ci' "${b:?no hay versión tan vieja}" && git -C nc-memoria show "$b:SEMANA.md" | diff --strip-trailing-cr - SEMANA.md
+```
+
 ## Filtro obligatorio (Nicolas, 2026-12-08)
 
 Solo se propone lo que cumple las dos condiciones:
