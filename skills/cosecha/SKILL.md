@@ -25,6 +25,13 @@ Relee la sesión completa en silencio marcando 5 señales:
 4. Explicaciones de Nicolas sobre su razonamiento o contexto de negocio
 5. Workflows paso a paso que se descubrieron o definieron
 
+SEMANA.md no se relee entera: mira solo lo que cambió desde que empezó la sesión (Bash, desde `nc-workspace`; el 31-dic
+fueron 16 KB en vez de 397).
+
+```
+git -C nc-memoria show "$(git -C nc-memoria rev-list -1 --before="<inicio, AAAA-MM-DD HH:MM>" HEAD):SEMANA.md" | diff --strip-trailing-cr - SEMANA.md
+```
+
 ## Filtro obligatorio (Nicolas, 2026-12-08)
 
 Solo se propone lo que cumple las dos condiciones:
